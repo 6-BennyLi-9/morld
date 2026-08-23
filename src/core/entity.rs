@@ -1,4 +1,4 @@
-﻿use std::fmt::{Debug, Display, Formatter};
+use std::fmt::{Debug, Display, Formatter};
 use crate::core::process::game_states::MorldStates;
 use bevy::app::App;
 use bevy::math::ops::sqrt;
@@ -30,7 +30,7 @@ pub struct MFactor{
 
 impl Display for MFactor{
 	fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-		f.write_fmt(format_args!("val {} from {}", self.val, self.from))
+		f.write_fmt(format_args!("{} from {}", self.val, self.from))
 	}
 }
 
@@ -54,6 +54,27 @@ impl MData{
 			add_multipliers: Vec::new(),
 			times_multipliers: vec![MFactor::new(1f32, "MorldSystem".to_owned())],
 		}
+	}
+}
+
+impl Display for MData{
+	fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+		f.write_fmt(format_args!("( *basic {} ", self.basic))?;
+		for (i, factor) in self.additions.iter().enumerate() {
+			if i > 0 { f.write_str("+ ")?; }
+			f.write_fmt(format_args!("{}", factor))?;
+		}
+		f.write_str(") * (100% ")?;
+		for (i, factor) in self.add_multipliers.iter().enumerate() {
+			if i > 0 { f.write_str("+ ")?; }
+			f.write_fmt(format_args!("{}", factor))?;
+		}
+		f.write_str(") * (100% ")?;
+		for (i, factor) in self.times_multipliers.iter().enumerate() {
+			if i > 0 { f.write_str("* ")?; }
+			f.write_fmt(format_args!("{}", factor))?;
+		}
+		f.write_fmt(format_args!(")=>{})", self.final_value()))
 	}
 }
 
@@ -102,6 +123,18 @@ pub struct Carnal{
 
 	pub amour: MData,
 	pub magic_resistance: MData,
+}
+
+impl Display for Carnal{
+	fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+		f.write_fmt(format_args!(
+			"health = {}/{}, 2def = ({}, {})",
+			self.health,
+			self.health_maximum,
+			self.amour.final_value(),
+			self.magic_resistance.final_value()
+		))
+	}
 }
 
 impl Carnal{
@@ -155,7 +188,7 @@ impl Plugin for EntityPlugin {
 					EntityStatus::default(),
 					EntityMovement::new(10.0),
 					Player
-					));
+				));
 			})
 			.add_systems(Update, update_transform);
 	}
