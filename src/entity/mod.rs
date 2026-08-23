@@ -34,7 +34,7 @@ fn player_movement(
 pub struct EntityCore;
 impl Plugin for EntityCore{
 	fn build(&self, app: &mut App) {
-		app.
-			add_systems(Update, player_movement);
+		app
+			.add_systems(Update, player_movement);
 	}
 }

@@ -9,12 +9,14 @@ use crate::menu::MorldMenu;
 use bevy::prelude::*;
 use crate::core::core_res::MorldCoreRuntime;
 use crate::core::entity::{Carnal, Mage, Player, Entity};
+use crate::entity::EntityCore;
 
 fn main() {
 	App::new()
 		.add_plugins(DefaultPlugins)
 		.add_plugins(MorldCore)
 		.add_plugins(MorldMenu)
+		.add_plugins(EntityCore)
 		.add_systems(OnEnter(MorldStates::MENU), |mut next_state: ResMut<NextState<MorldStates>>|{next_state.set(MorldStates::GAMING)})
 		.add_systems(Update, print)
 		.add_systems(Update, debug_exit)
