@@ -1,4 +1,4 @@
-﻿use bevy::prelude::*;
+use bevy::prelude::*;
 use std::collections::HashMap;
 use crate::core::entity::EntityIdGen;
 
@@ -7,13 +7,13 @@ use crate::core::entity::EntityIdGen;
 pub struct MorldCoreRuntime {
 	pub fps: u32,
 	///按下的按键以及按下的时间戳
-	pub key_input: HashMap<KeyCode, f64>,
+	pub key_input: HashMap<KeyCode, f32>,
 	///刚松开的键及其曾经按下的时间
-	pub key_final: HashMap<KeyCode, f64>,
+	pub key_final: HashMap<KeyCode, f32>,
 }
 
 impl MorldCoreRuntime{
-	pub fn key_input_time(&self, key: KeyCode, time: f64) -> Result<f64, ()> {
+	pub fn key_input_time(&self, key: KeyCode, time: f32) -> Result<f32, ()> {
 		if self.key_input.contains_key(&key) {
 			Ok(time - self.key_input[&key])
 		} else if self.key_final.contains_key(&key) {
@@ -28,7 +28,7 @@ fn runtime_update(
 	mut core: ResMut<MorldCoreRuntime>,
 	time: Res<Time>,
 ){
-	core.fps = (1f64 / time.delta_secs_f64()) as u32;
+	core.fps = (1f32 / time.delta_secs()) as u32;
 }
 fn key_input_update(
 	mut core: ResMut<MorldCoreRuntime>,
@@ -37,10 +37,10 @@ fn key_input_update(
 ){
 	core.key_final.clear();
 	for item in input.get_just_pressed(){
-		core.key_input.insert(*item, time.elapsed_secs_f64());
+		core.key_input.insert(*item, time.elapsed_secs());
 	}
 	for item in input.get_just_released(){
-		let val = time.elapsed_secs_f64() - core.key_input.remove(item).unwrap();
+		let val = time.elapsed_secs() - core.key_input.remove(item).unwrap();
 		core.key_final.insert(*item, val);
 	}
 }
