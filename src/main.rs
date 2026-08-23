@@ -66,8 +66,8 @@ fn debug_exit(
 	input: Res<MorldCoreRuntime>,
 	time: Res<Time>,
 ){
-	if input.key_input.get(&KeyCode::F12).unwrap_or(&0f64) - time.elapsed_secs_f64() > 5f64 &&
-		input.key_input.get(&KeyCode::KeyE).unwrap_or(&0f64) - time.elapsed_secs_f64() > 5f64 {
+	if input.key_input_time(KeyCode::F3, time.elapsed_secs()).unwrap_or_default() > 5f32 &&
+		input.key_input_time(KeyCode::KeyE, time.elapsed_secs()).unwrap_or_default() > 5f32 {
 		errors.errors.clear();
 		errors.errors.push("DEBUG EXIT".to_owned());
 	}
