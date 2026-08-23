@@ -1,6 +1,6 @@
 ﻿use crate::core::process::game_states::{Errors, MorldStates};
 use bevy::app::App;
-use bevy::prelude::{Camera2d, Commands, Justify, LineBreak, OnEnter, Plugin, ResMut, Text2d, TextFont, TextLayout, Transform, default};
+use bevy::prelude::{Commands, Justify, LineBreak, OnEnter, Plugin, ResMut, Text2d, TextFont, TextLayout, Transform, default};
 use bevy::text::FontSize;
 
 pub struct MorldMenu;
@@ -9,7 +9,6 @@ fn on_error_behaviour(
 	mut commands: Commands,
 	errors: ResMut<Errors>,
 ){
-	// commands.spawn(Camera2d);
 	let mut text_y = 0f32;
 	commands.spawn((
 		Text2d::new("Interrupted because of errors below."),

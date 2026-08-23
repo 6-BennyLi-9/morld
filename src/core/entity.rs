@@ -1,4 +1,5 @@
-﻿use crate::core::process::game_states::MorldStates;
+﻿use std::fmt::{Debug, Display, Formatter};
+use crate::core::process::game_states::MorldStates;
 use bevy::app::App;
 use bevy::math::ops::sqrt;
 use bevy::math::{Vec2, Vec3};
@@ -25,6 +26,12 @@ impl EntityIdGen{
 pub struct MFactor{
 	pub val: f32,
 	pub from: String,
+}
+
+impl Display for MFactor{
+	fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+		f.write_fmt(format_args!("val {} from {}", self.val, self.from))
+	}
 }
 
 impl MFactor{

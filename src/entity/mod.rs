@@ -5,8 +5,8 @@ use crate::entity::status_buf::EntityStatus;
 use crate::entity::status_buf::StatusBuff::Imprison;
 use bevy::app::{App, Plugin};
 use bevy::input::ButtonInput;
-use bevy::prelude::{KeyCode, Query, Res, Time, Timer, Update, Vec2};
 use bevy::prelude::KeyCode::{KeyA, KeyD, KeyS, KeyW};
+use bevy::prelude::{KeyCode, Query, Res, Time, Update};
 
 fn player_movement(
 	mut query: Query<(&mut Entity, &EntityStatus, &EntityMovement, &Player)>,
