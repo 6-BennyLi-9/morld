@@ -66,3 +66,19 @@ func (s *Sound) Play() {
 	player := context().NewPlayerF32FromBytes(s.data)
 	player.Play()
 }
+
+type Sounds map[string]*Sound
+
+func (s Sounds) Play(t string) {
+	s[t].Play()
+}
+
+func (s Sounds) Load(path string, name string) error {
+	res, err := Load(path)
+	if err != nil {
+		return err
+	} else {
+		s[name] = res
+		return nil
+	}
+}

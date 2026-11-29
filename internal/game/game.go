@@ -18,22 +18,23 @@ const (
 
 // Game 实现了 ebiten.Game 接口。
 type Game struct {
-	ohno *audio.Sound
+	MSounds *audio.Sounds
 }
 
 // New 创建游戏并加载所有资源。
 func New() (*Game, error) {
-	ohno, err := audio.Load("assets/audio/ohno.ogg")
+	sounds := make(audio.Sounds)
+	err := sounds.Load("assets/audio/ohno.ogg", "ohno")
 	if err != nil {
 		return nil, fmt.Errorf("load assets: %w", err)
 	}
-	return &Game{ohno: ohno}, nil
+	return &Game{MSounds: &sounds}, nil
 }
 
 // Update 推进一个逻辑帧。
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		g.ohno.Play()
+		g.MSounds.Play("ohno")
 	}
 	return nil
 }
