@@ -1,0 +1,11 @@
+{
+  "language.name": "English",
+  "app.title": "MORLD",
+  "app.subtitle": "Go + Ebitengine desktop game skeleton",
+  "screen.test_title": "Localization test",
+  "screen.test_message": "Hello from the locale pack!",
+  "screen.test_args": "Current language: %s | %d locale files loaded",
+  "screen.play_hint": "Press SPACE or click to play ohno.ogg",
+  "screen.language_hint": "Press L to switch language",
+  "screen.fps": "TPS: %d / FPS: %.0f"
+}
