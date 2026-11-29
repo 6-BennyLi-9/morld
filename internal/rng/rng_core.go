@@ -14,73 +14,73 @@ type RandomGenerator[T any] interface {
 
 const seedMix uint64 = 0x9e3779b97f4a7c15
 
-// RandomInt 生成 [min, max) 区间内整数的随机数生成器
-type RandomInt struct {
-	min    int
-	max    int
-	span   int
+// RandomInt32 生成 [min, max) 区间内整数的随机数生成器
+type RandomInt32 struct {
+	min    int32
+	max    int32
+	span   int32
 	random *rand.Rand
 }
 
-var _ RandomGenerator[int] = (*RandomInt)(nil)
+var _ RandomGenerator[int32] = (*RandomInt32)(nil)
 
 // NewRandomInt 创建一个使用随机种子的 RandomInt
-func NewRandomInt(min, max int) (*RandomInt, error) {
+func NewRandomInt(min, max int32) (*RandomInt32, error) {
 	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 	return newRandomInt(min, max, source)
 }
 
 // NewRandomIntWithSeed 创建一个使用固定种子的 RandomInt
 // 相同种子与区间会产生相同的随机序列。
-func NewRandomIntWithSeed(min, max int, seed uint64) (*RandomInt, error) {
+func NewRandomIntWithSeed(min, max int32, seed uint64) (*RandomInt32, error) {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
 	return newRandomInt(min, max, source)
 }
 
-func newRandomInt(min, max int, source *rand.Rand) (*RandomInt, error) {
+func newRandomInt(min, max int32, source *rand.Rand) (*RandomInt32, error) {
 	if max <= min {
 		return nil, fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max)
 	}
 
-	// 用无符号运算避免 max-min 溢出；区间跨度仍需在 int 可表示范围内。
+	// 用无符号运算避免 max-min 溢出；区间跨度仍需在 int32 可表示范围内。
 	span := uint64(max) - uint64(min)
-	if span > uint64(math.MaxInt) {
+	if span > uint64(math.MaxInt32) {
 		return nil, fmt.Errorf("rng: range [%d, %d) is too large", min, max)
 	}
 
-	return &RandomInt{
+	return &RandomInt32{
 		min:    min,
 		max:    max,
-		span:   int(span),
+		span:   int32(span),
 		random: source,
 	}, nil
 }
 
-func (r *RandomInt) Min() int {
+func (r *RandomInt32) Min() int32 {
 	if r == nil {
 		panic("rng: nil RandomInt")
 	}
 	return r.min
 }
 
-func (r *RandomInt) Max() int {
+func (r *RandomInt32) Max() int32 {
 	if r == nil {
 		panic("rng: nil RandomInt")
 	}
 	return r.max
 }
 
-func (r *RandomInt) NextRandom() int {
+func (r *RandomInt32) NextRandom() int32 {
 	if r == nil {
 		panic("rng: nil RandomInt")
 	}
 	if r.random == nil {
 		panic("rng: RandomInt not initialized; use NewRandomInt or NewRandomIntWithSeed")
 	}
-	return r.min + r.random.IntN(r.span)
+	return r.min + int32(r.random.IntN(int(r.span)))
 }
 
-func (r *RandomInt) SetSeed(seed uint64) {
+func (r *RandomInt32) SetSeed(seed uint64) {
 	if r == nil {
 		panic("rng: nil RandomInt")
 	}

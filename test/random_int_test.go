@@ -13,7 +13,7 @@ func TestRandomIntNextRandomInRange(t *testing.T) {
 		t.Fatalf("NewRandomIntWithSeed() error = %v", err)
 	}
 
-	seen := make(map[int]bool)
+	seen := make(map[int32]bool)
 	for i := 0; i < 1000; i++ {
 		got := random.NextRandom()
 		if got < random.Min() || got >= random.Max() {
@@ -56,7 +56,7 @@ func TestRandomIntSetSeed(t *testing.T) {
 		t.Fatalf("NewRandomIntWithSeed() error = %v", err)
 	}
 
-	want := make([]int, 20)
+	want := make([]int32, 20)
 	for i := range want {
 		want[i] = second.NextRandom()
 	}
@@ -71,12 +71,12 @@ func TestRandomIntSetSeed(t *testing.T) {
 
 func TestRandomIntInvalidRange(t *testing.T) {
 	tests := []struct {
-		min int
-		max int
+		min int32
+		max int32
 	}{
 		{min: 0, max: 0},
 		{min: 1, max: 0},
-		{min: math.MinInt, max: math.MaxInt},
+		{min: math.MinInt32, max: math.MaxInt32},
 	}
 
 	for _, tt := range tests {
