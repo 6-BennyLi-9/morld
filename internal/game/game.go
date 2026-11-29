@@ -77,8 +77,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
 
 	t := g.locale.T
-	g.drawText(screen, t("app.title"), textLeft, textTop, g.titleFace, accent)
-	g.drawText(screen, t("app.subtitle"), textLeft, textTop+lineHeight*2, g.bodyFace, muted)
+	g.drawText(screen, t("app.title.1"), textLeft, textTop, g.titleFace, accent)
 
 	// 本地化测试区块：同一组 key 在切换语言后会显示不同文案。
 	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
