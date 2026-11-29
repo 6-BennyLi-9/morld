@@ -1,9 +1,0 @@
-[package]
-name = "morld"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-sys-locale = "0.3"
-bevy = {version = "0.19", features = ["default", "debug", "2d"]}
-rand = "0.10.2"
