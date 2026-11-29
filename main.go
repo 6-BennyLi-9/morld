@@ -9,7 +9,6 @@ import (
 
 func main() {
 	ebiten.SetWindowSize(game.ScreenWidth, game.ScreenHeight)
-	ebiten.SetWindowTitle("Morld")
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 
 	g, err := game.New()
@@ -17,6 +16,7 @@ func main() {
 		log.Fatal(err)
 	}
 
+	ebiten.SetWindowTitle(g.AppTitle)
 	if err := ebiten.RunGame(g); err != nil {
 		log.Fatal(err)
 	}

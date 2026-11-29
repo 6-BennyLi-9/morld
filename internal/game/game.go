@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 
+	"github.com/6-BennyLi-9/morld/external/title"
 	"github.com/6-BennyLi-9/morld/internal/audio"
 	"github.com/6-BennyLi-9/morld/internal/fonts"
 	"github.com/6-BennyLi-9/morld/internal/i18n"
@@ -29,6 +30,7 @@ type Game struct {
 	locale    *i18n.Bundle
 	bodyFace  text.Face
 	titleFace text.Face
+	AppTitle  string
 }
 
 // New 创建游戏并加载所有资源。
@@ -44,11 +46,17 @@ func New() (*Game, error) {
 		return nil, fmt.Errorf("load locale: %w", err)
 	}
 
+	appTitle, err := title.RandTitle(*locale)
+	if err != nil {
+		return nil, fmt.Errorf("generating title: %w", err)
+	}
+
 	return &Game{
 		MSounds:   &sounds,
 		locale:    locale,
 		bodyFace:  fonts.Load(17),
 		titleFace: fonts.Load(28),
+		AppTitle:  appTitle,
 	}, nil
 }
 
@@ -77,7 +85,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
 
 	t := g.locale.T
-	g.drawText(screen, t("app.title.1"), textLeft, textTop, g.titleFace, accent)
+	g.drawText(screen, g.AppTitle, textLeft, textTop, g.titleFace, accent)
 
 	// 本地化测试区块：同一组 key 在切换语言后会显示不同文案。
 	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
