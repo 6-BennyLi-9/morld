@@ -1,0 +1,11 @@
+{
+  "language.name": "日本語",
+  "screen.test_title": "ローカライズテスト",
+  "screen.test_message": "言語パックからのテスト表示です！",
+  "screen.test_args": "現在の言語：%s | 読み込み済み言語パック：%d 個",
+  "screen.play_hint": "SPACE キーまたはクリックで ohno.ogg を再生",
+  "screen.language_hint": "L キーで言語を切り替え",
+  "screen.fps": "TPS: %d / FPS: %.0f",
+  "app.title.count": "1",
+  "app.title.1": "MORLD"
+}
