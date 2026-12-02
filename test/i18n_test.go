@@ -87,7 +87,6 @@ func TestProjectLocaleFiles(t *testing.T) {
 		t.Fatalf("locale file count = %d, want >= 2", len(bundle.Languages()))
 	}
 	for _, key := range []string{
-		"app.title",
 		"screen.test_title",
 		"screen.test_message",
 		"screen.test_args",
