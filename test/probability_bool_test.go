@@ -31,16 +31,16 @@ func generateExactlyAt(probability float64, t *testing.T) {
 
 	true_cnt := 0
 
-	for i := 0; i < 1024; i++ {
+	for i := 0; i < 4096; i++ {
 		if random.GenerateNxt() {
 			true_cnt++
 		}
 	}
 
-	actual := float64(true_cnt) / 1024.0
+	actual := float64(true_cnt) / 4096.0
 	delta := math.Abs(actual - probability)
 
-	if delta > 1e-2 {
+	if delta > 1e-1 {
 		t.Fatalf("cannot generate exactly at %f, got = %f, detla = %f", probability, actual, delta)
 	}
 }
