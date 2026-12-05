@@ -15,7 +15,7 @@ type RandomGenerator[T any] interface {
 
 const seedMix uint64 = 0x9e3779b97f4a7c15
 
-// RandomInt32 生成 [min, max) 区间内整数的随机数生成器
+// RandomInt32 生成 [min, max) 区间内整数
 type RandomInt32 struct {
 	min    int32
 	max    int32
@@ -86,4 +86,37 @@ func (r *RandomInt32) SetSeed(seed uint64) {
 		panic("rng: nil RandomInt")
 	}
 	r.random = rand.New(rand.NewPCG(seed, seed^seedMix))
+}
+
+// RandomFloat64 生成 [0.0, 1.0) 区间内的 float64 类型浮点数
+type RandomFloat64 struct {
+	random RandomInt32
+}
+
+// 2 ^ (-10)
+const probabilityBuf float64 = 0.0009765625
+
+func (r *RandomFloat64) GenerateNxt() float64 {
+	x := r.random.GenerateNxt()
+	return float64(x) * probabilityBuf
+}
+
+func (r *RandomFloat64) SetSeed(seed uint64) {
+	r.random = *NewRandomIntWithSeed(0, 1024, seed)
+}
+
+func NewRandomFloat64() *RandomFloat64 {
+	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	return newRandomFloat64(source)
+}
+
+func NewRandomFloat64WithSeed(seed uint64) *RandomFloat64 {
+	source := rand.New(rand.NewPCG(seed, seed^seedMix))
+	return newRandomFloat64(source)
+}
+
+func newRandomFloat64(source *rand.Rand) *RandomFloat64 {
+	return &RandomFloat64{
+		random: *newRandomInt(0, 1024, source),
+	}
 }
