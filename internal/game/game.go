@@ -24,7 +24,7 @@ const (
 	lineHeight      = 30
 )
 
-// Game 实现了 ebiten.Game 接口。
+// Game 实现了 ebiten.Game 接口
 type Game struct {
 	MSounds   *audio.Sounds
 	locale    *i18n.Bundle
@@ -33,7 +33,7 @@ type Game struct {
 	AppTitle  string
 }
 
-// New 创建游戏并加载所有资源。
+// New 创建游戏并加载所有资源
 func New() (*Game, error) {
 	sounds := make(audio.Sounds)
 	err := sounds.Load("assets/audio/ohno.ogg", "ohno")
@@ -60,12 +60,12 @@ func New() (*Game, error) {
 	}, nil
 }
 
-// Locale 返回当前使用的语言包，便于外部检查本地化状态。
+// Locale 返回当前使用的语言包, 便于外部检查本地化状态
 func (g *Game) Locale() *i18n.Bundle {
 	return g.locale
 }
 
-// Update 推进一个逻辑帧。
+// Update 推进一个逻辑帧
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
 		g.locale.NextLanguage()
@@ -76,7 +76,7 @@ func (g *Game) Update() error {
 	return nil
 }
 
-// Draw 渲染一帧，并在初始屏幕显示本地化测试内容。
+// Draw 渲染一帧, 并在初始屏幕显示本地化测试内容
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{R: 0x11, G: 0x14, B: 0x1b, A: 0xff})
 
@@ -87,7 +87,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	t := g.locale.T
 	g.drawText(screen, g.AppTitle, textLeft, textTop, g.titleFace, accent)
 
-	// 本地化测试区块：同一组 key 在切换语言后会显示不同文案。
+	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
 	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
 	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, g.bodyFace, normal)
 	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.locale.Languages())), textLeft, textTop+lineHeight*7, g.bodyFace, muted)
@@ -98,7 +98,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, g.bodyFace, muted)
 }
 
-// drawText 使用已加载的字体绘制文本；字体不可用时退回到内置调试字体。
+// drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
 func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
 	if face == nil {
 		ebitenutil.DebugPrintAt(screen, str, int(x), int(y))
@@ -110,7 +110,7 @@ func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face tex
 	text.Draw(screen, str, face, op)
 }
 
-// Layout 返回固定的逻辑分辨率。
+// Layout 返回固定的逻辑分辨率
 func (g *Game) Layout(_, _ int) (int, int) {
 	return ScreenWidth, ScreenHeight
 }

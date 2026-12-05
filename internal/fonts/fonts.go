@@ -76,7 +76,7 @@ func loadFile(path string, size float64) text.Face {
 	return text.NewGoXFace(face)
 }
 
-// parse 优先按字体集合解析（兼容 TTF/OTF 单文件），失败时按单字体解析
+// parse 优先按字体集合解析(兼容 TTF/OTF 单文件), 失败时按单字体解析
 func parse(data []byte) (*opentype.Font, error) {
 	collection, err := opentype.ParseCollection(data)
 	if err == nil && collection.NumFonts() > 0 {

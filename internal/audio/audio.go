@@ -11,8 +11,8 @@ import (
 	"github.com/jfreymuth/oggvorbis"
 )
 
-// SampleRate 是引擎唯一音频上下文的采样率。
-// 采样率不同的音频片段在加载前必须重新编码或重采样。
+// SampleRate 是引擎唯一音频上下文的采样率
+// 采样率不同的音频片段在加载前必须重新编码或重采样
 const SampleRate = 44100
 
 var (
@@ -20,7 +20,7 @@ var (
 	ctx     *ebiaudio.Context
 )
 
-// context 惰性创建每个进程所允许的唯一音频上下文。
+// context 惰性创建每个进程所允许的唯一音频上下文
 func context() *ebiaudio.Context {
 	ctxOnce.Do(func() {
 		ctx = ebiaudio.NewContext(SampleRate)
@@ -28,12 +28,12 @@ func context() *ebiaudio.Context {
 	return ctx
 }
 
-// Sound 是解码后的音频片段，以原始立体声 float32 采样形式存储。
+// Sound 是解码后的音频片段, 以原始立体声 float32 采样形式存储
 type Sound struct {
 	data []byte
 }
 
-// Load 从磁盘解码 OGG/Vorbis 文件。
+// Load 从磁盘解码 OGG/Vorbis 文件
 func Load(path string) (*Sound, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -60,8 +60,8 @@ func Load(path string) (*Sound, error) {
 	return &Sound{data: data}, nil
 }
 
-// Play 从头播放该音频片段。重复调用会叠加多个声音，
-// 这对短音效很有用。
+// Play 从头播放该音频片段. 重复调用会叠加多个声音,
+// 这对短音效很有用
 func (s *Sound) Play() {
 	player := context().NewPlayerF32FromBytes(s.data)
 	player.Play()

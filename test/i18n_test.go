@@ -9,7 +9,7 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/i18n"
 )
 
-// 验证语言包加载、文案查找、格式化、回退与语言切换
+// 验证语言包加载, 文案查找, 格式化, 回退与语言切换
 func TestI18nBundle(t *testing.T) {
 	dir := t.TempDir()
 	files := map[string]string{

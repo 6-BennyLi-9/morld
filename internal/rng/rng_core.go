@@ -32,7 +32,7 @@ func NewRandomInt(min, max int32) *RandomInt32 {
 }
 
 // NewRandomIntWithSeed 创建一个使用固定种子的 RandomInt
-// 相同种子与区间会产生相同的随机序列。
+// 相同种子与区间会产生相同的随机序列
 func NewRandomIntWithSeed(min, max int32, seed uint64) *RandomInt32 {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
 	return newRandomInt(min, max, source)
@@ -43,7 +43,7 @@ func newRandomInt(min, max int32, source *rand.Rand) *RandomInt32 {
 		log.Fatal(fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max))
 	}
 
-	// 用无符号运算避免 max-min 溢出；区间跨度仍需在 int32 可表示范围内。
+	// 用无符号运算避免 max-min 溢出; 区间跨度仍需在 int32 可表示范围内
 	span := uint64(max) - uint64(min)
 	if span > uint64(math.MaxInt32) {
 		log.Fatal(fmt.Errorf("rng: range [%d, %d) is too large (shout be within int32)", min, max))
