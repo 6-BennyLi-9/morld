@@ -7,12 +7,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: go-test-pr-${{ github.event.pull_request.number }}
+  group: go-build-pr-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   test:
-    name: go test ./...
+    name: go build
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
