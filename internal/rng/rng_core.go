@@ -8,7 +8,7 @@ import (
 
 type RandomGenerator[T any] interface {
 	//期望为迭代器模式
-	NextRandom() T
+	GenerateNxt() T
 	SetSeed(seed uint64)
 }
 
@@ -70,7 +70,7 @@ func (r *RandomInt32) Max() int32 {
 	return r.max
 }
 
-func (r *RandomInt32) NextRandom() int32 {
+func (r *RandomInt32) GenerateNxt() int32 {
 	if r == nil {
 		panic("rng: nil RandomInt")
 	}

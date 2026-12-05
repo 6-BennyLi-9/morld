@@ -7,9 +7,9 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/rng"
 )
 
-// 验证 NextRandom 生成的值始终落在 [Min(), Max()) 区间内
+// 验证 GenerateNxt 生成的值始终落在 [Min(), Max()) 区间内
 // 并在多次采样后覆盖该区间的全部可生成值
-func TestRandomIntNextRandomInRange(t *testing.T) {
+func TestRandomIntGenerateNxtInRange(t *testing.T) {
 	random, err := rng.NewRandomIntWithSeed(-3, 4, 42)
 	if err != nil {
 		t.Fatalf("NewRandomIntWithSeed() error = %v", err)
@@ -17,9 +17,9 @@ func TestRandomIntNextRandomInRange(t *testing.T) {
 
 	seen := make(map[int32]bool)
 	for i := 0; i < 1000; i++ {
-		got := random.NextRandom()
+		got := random.GenerateNxt()
 		if got < random.Min() || got >= random.Max() {
-			t.Fatalf("NextRandom() = %d, want [%d, %d)", got, random.Min(), random.Max())
+			t.Fatalf("GenerateNxt() = %d, want [%d, %d)", got, random.Min(), random.Max())
 		}
 		seen[got] = true
 	}
@@ -43,8 +43,8 @@ func TestRandomIntDeterministicWithSeed(t *testing.T) {
 	}
 
 	for i := 0; i < 100; i++ {
-		if got, want := first.NextRandom(), second.NextRandom(); got != want {
-			t.Fatalf("NextRandom() #%d = %d, want %d", i, got, want)
+		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
+			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
 		}
 	}
 }
@@ -62,13 +62,13 @@ func TestRandomIntSetSeed(t *testing.T) {
 
 	want := make([]int32, 20)
 	for i := range want {
-		want[i] = second.NextRandom()
+		want[i] = second.GenerateNxt()
 	}
 
 	first.SetSeed(2)
 	for i, expected := range want {
-		if got := first.NextRandom(); got != expected {
-			t.Fatalf("NextRandom() #%d = %d, want %d", i, got, expected)
+		if got := first.GenerateNxt(); got != expected {
+			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, expected)
 		}
 	}
 }
