@@ -58,51 +58,34 @@ func newRandomInt(min, max int32, source *rand.Rand) *RandomInt32 {
 }
 
 func (r *RandomInt32) Min() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
 	return r.min
 }
 
 func (r *RandomInt32) Max() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
 	return r.max
 }
 
 func (r *RandomInt32) GenerateNxt() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
-	if r.random == nil {
-		panic("rng: RandomInt not initialized; use NewRandomInt or NewRandomIntWithSeed")
-	}
 	return r.min + int32(r.random.IntN(int(r.span)))
 }
 
 func (r *RandomInt32) SetSeed(seed uint64) {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
 	r.random = rand.New(rand.NewPCG(seed, seed^seedMix))
 }
 
 // RandomFloat64 生成 [0.0, 1.0) 区间内的 float64 类型浮点数
 type RandomFloat64 struct {
-	random RandomInt32
+	random *rand.Rand
 }
 
-// 2 ^ (-10)
-const probabilityBuf float64 = 0.0009765625
+var _ RandomGenerator[float64] = (*RandomFloat64)(nil)
 
 func (r *RandomFloat64) GenerateNxt() float64 {
-	x := r.random.GenerateNxt()
-	return float64(x) * probabilityBuf
+	return r.random.Float64()
 }
 
 func (r *RandomFloat64) SetSeed(seed uint64) {
-	r.random = *NewRandomIntWithSeed(0, 1024, seed)
+	r.random = rand.New(rand.NewPCG(seed, seed^seedMix))
 }
 
 func NewRandomFloat64() *RandomFloat64 {
@@ -117,6 +100,6 @@ func NewRandomFloat64WithSeed(seed uint64) *RandomFloat64 {
 
 func newRandomFloat64(source *rand.Rand) *RandomFloat64 {
 	return &RandomFloat64{
-		random: *newRandomInt(0, 1024, source),
+		random: source,
 	}
 }

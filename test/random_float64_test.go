@@ -18,6 +18,20 @@ func TestRandomFloat64GenerateNxtInRange(t *testing.T) {
 	}
 }
 
+// 验证生成结果保留 53 位尾数精度
+func TestRandomFloat64FullPrecision(t *testing.T) {
+	random := rng.NewRandomFloat64WithSeed(9)
+	seen := make(map[float64]struct{})
+
+	for i := 0; i < 4096; i++ {
+		seen[random.GenerateNxt()] = struct{}{}
+	}
+
+	if len(seen) <= 1024 {
+		t.Fatalf("GenerateNxt() produced %d distinct values, want more than 1024", len(seen))
+	}
+}
+
 // 验证相同种子与区间会产生相同的随机序列
 func TestRandomFloat64DeterministicWithSeed(t *testing.T) {
 	first := rng.NewRandomFloat64WithSeed(9)
