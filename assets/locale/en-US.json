@@ -1,11 +1,11 @@
 {
-  "language.name": "English",
-  "screen.test_title": "Localization test",
-  "screen.test_message": "Hello from the locale pack!",
-  "screen.test_args": "Current language: %s | %d locale files loaded",
-  "screen.play_hint": "Press SPACE or click to play ohno.ogg",
-  "screen.language_hint": "Press L to switch language",
-  "screen.fps": "TPS: %d / FPS: %.0f",
+  "app.title.1": "MORLD",
   "app.title.count": "1",
-  "app.title.1": "MORLD"
+  "language.name": "English",
+  "screen.fps": "TPS: %d / FPS: %.0f",
+  "screen.language_hint": "Press L to switch language",
+  "screen.play_hint": "Press SPACE or click to play ohno.ogg",
+  "screen.test_args": "Current language: %s | %d locale files loaded",
+  "screen.test_message": "Hello from the locale pack!",
+  "screen.test_title": "Localization test"
 }
