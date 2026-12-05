@@ -2,6 +2,7 @@ package rng
 
 import (
 	"fmt"
+	"log"
 	"math"
 	"math/rand/v2"
 )
@@ -25,27 +26,27 @@ type RandomInt32 struct {
 var _ RandomGenerator[int32] = (*RandomInt32)(nil)
 
 // NewRandomInt 创建一个使用随机种子的 RandomInt
-func NewRandomInt(min, max int32) (*RandomInt32, error) {
+func NewRandomInt(min, max int32) *RandomInt32 {
 	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 	return newRandomInt(min, max, source)
 }
 
 // NewRandomIntWithSeed 创建一个使用固定种子的 RandomInt
 // 相同种子与区间会产生相同的随机序列。
-func NewRandomIntWithSeed(min, max int32, seed uint64) (*RandomInt32, error) {
+func NewRandomIntWithSeed(min, max int32, seed uint64) *RandomInt32 {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
 	return newRandomInt(min, max, source)
 }
 
-func newRandomInt(min, max int32, source *rand.Rand) (*RandomInt32, error) {
+func newRandomInt(min, max int32, source *rand.Rand) *RandomInt32 {
 	if max <= min {
-		return nil, fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max)
+		log.Fatal(fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max))
 	}
 
 	// 用无符号运算避免 max-min 溢出；区间跨度仍需在 int32 可表示范围内。
 	span := uint64(max) - uint64(min)
 	if span > uint64(math.MaxInt32) {
-		return nil, fmt.Errorf("rng: range [%d, %d) is too large", min, max)
+		log.Fatal(fmt.Errorf("rng: range [%d, %d) is too large (shout be within int32)", min, max))
 	}
 
 	return &RandomInt32{
@@ -53,7 +54,7 @@ func newRandomInt(min, max int32, source *rand.Rand) (*RandomInt32, error) {
 		max:    max,
 		span:   int32(span),
 		random: source,
-	}, nil
+	}
 }
 
 func (r *RandomInt32) Min() int32 {
