@@ -16,7 +16,7 @@ LINUX_ARCH="${LINUX_ARCH:-${DEFAULT_ARCH:-amd64}}"
 DARWIN_ARCH="${DARWIN_ARCH:-${DEFAULT_ARCH:-arm64}}"
 
 if ! command -v "$GO" >/dev/null 2>&1; then
-    echo "错误：找不到 go 命令" >&2
+    echo "err: 'go' not found" >&2
     exit 1
 fi
 
