@@ -36,6 +36,8 @@ func TestProbabilityBoolSetPosibility(t *testing.T) {
 	}
 }
 
+const tolerance float64 = 0.075
+
 func generateExactlyAt(r rng.ProbabilityBool, t *testing.T) {
 	probability := r.GetProbability()
 
@@ -50,7 +52,7 @@ func generateExactlyAt(r rng.ProbabilityBool, t *testing.T) {
 	actual := float64(true_cnt) / 4096.0
 	delta := math.Abs(actual - probability)
 
-	if delta > 1e-1 {
+	if delta > tolerance {
 		t.Fatalf("cannot generate exactly at %f, got = %f, detla = %f", probability, actual, delta)
 	}
 }
