@@ -14,7 +14,7 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 
 	for i := 0; i < 100; i++ {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
+			t.Fatalf("GenerateNxt() #%d = %t, want %t", i, got, want)
 		}
 	}
 }

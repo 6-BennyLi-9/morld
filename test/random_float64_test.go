@@ -13,7 +13,7 @@ func TestRandomFloat64GenerateNxtInRange(t *testing.T) {
 	for i := 0; i < 1000; i++ {
 		got := random.GenerateNxt()
 		if got < 0 || got >= 1 {
-			t.Fatalf("GenerateNxt() = %d, want [0.0, 1.1)", got)
+			t.Fatalf("GenerateNxt() = %f, want [0.0, 1.1)", got)
 		}
 	}
 }
@@ -25,7 +25,7 @@ func TestRandomFloat64DeterministicWithSeed(t *testing.T) {
 
 	for i := 0; i < 100; i++ {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
+			t.Fatalf("GenerateNxt() #%d = %f, want %f", i, got, want)
 		}
 	}
 }
