@@ -28,3 +28,11 @@ func NewProbabilityBoolWithSeed(probability float64, seed uint64) *ProbabilityBo
 		random:      *newRandomFloat64(source),
 	}
 }
+
+func (r *ProbabilityBool) SetProbability(p float64) {
+	r.probability = p
+}
+
+func (r *ProbabilityBool) GetProbability() float64 {
+	return r.probability
+}

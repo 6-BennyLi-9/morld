@@ -22,17 +22,27 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 // 验证概率误差可以接受
 func TestProbabilityBoolGenerateExactly(t *testing.T) {
 	for i := 0.0; i < 1; i += 0.1 {
-		generateExactlyAt(i, t)
+		random := rng.NewProbabilityBool(i)
+		generateExactlyAt(*random, t)
 	}
 }
 
-func generateExactlyAt(probability float64, t *testing.T) {
-	random := rng.NewProbabilityBool(probability)
+// 验证更改概率后的正确性
+func TestProbabilityBoolSetPosibility(t *testing.T) {
+	random := rng.NewProbabilityBool(0)
+	for i := 0.0; i < 1; i += 0.1 {
+		random.SetProbability(i)
+		generateExactlyAt(*random, t)
+	}
+}
+
+func generateExactlyAt(r rng.ProbabilityBool, t *testing.T) {
+	probability := r.GetProbability()
 
 	true_cnt := 0
 
 	for i := 0; i < 4096; i++ {
-		if random.GenerateNxt() {
+		if r.GenerateNxt() {
 			true_cnt++
 		}
 	}
