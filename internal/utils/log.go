@@ -1,4 +1,4 @@
-package log
+package utils
 
 import (
 	"fmt"
@@ -91,4 +91,27 @@ func (l *Log) write(msg LogMessage) error {
 		return fmt.Errorf("print log: %w", err)
 	}
 	return nil
+}
+
+func (l *Log) AssertOk(e error) {
+	if e != nil {
+		l.Err("assertion failed: error existed")
+		l.Err("error info: %s", e)
+	}
+}
+
+func (l *Log) Parse[T any](x T, e error) T {
+	l.AssertOk(e)
+	return x
+}
+
+func (l *Log) Assert(expr bool) {
+	if !expr {
+		AssertOk(fmt.Errorf("unexpected statement"))
+	}
+}
+
+func (l *Log) Fatal(s string, a ...any) {
+	l.Err("fatal: %s", fmt.Sprintf(s, a...))
+	os.Exit(1)
 }
