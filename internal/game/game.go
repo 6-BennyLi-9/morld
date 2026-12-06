@@ -66,6 +66,7 @@ func New(log *utils.Log) *Game {
 
 // Update 推进一个逻辑帧
 func (g *Game) Update() error {
+	g.Log.Info("update")
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
 		lang := g.Locale.NextLanguage()
 		g.Log.Info("language switched to %s", lang)
