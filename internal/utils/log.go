@@ -51,15 +51,24 @@ func (l *Log) SetOutput(w io.Writer) {
 	l.out = w
 }
 
-func (l *Log) Info(s string, a ...any) error {
+func (l *Log) InfoUnchecked(s string, a ...any) error {
 	return l.write(InfoF(s, a...))
 }
-
-func (l *Log) Warn(s string, a ...any) error {
+func (l *Log) WarnUnchecked(s string, a ...any) error {
 	return l.write(WarnF(s, a...))
 }
-func (l *Log) Err(s string, a ...any) error {
+func (l *Log) ErrUnchecked(s string, a ...any) error {
 	return l.write(ErrF(s, a...))
+}
+
+func (l *Log) Info(s string, a ...any) {
+	AssertOk(l.InfoUnchecked(s, a...))
+}
+func (l *Log) Warn(s string, a ...any) {
+	AssertOk(l.WarnUnchecked(s, a...))
+}
+func (l *Log) Err(s string, a ...any) {
+	AssertOk(l.ErrUnchecked(s, a...))
 }
 
 // Close 关闭日志文件, 重复调用是安全的
@@ -95,8 +104,8 @@ func (l *Log) write(msg LogMessage) error {
 
 func (l *Log) AssertOk(e error) {
 	if e != nil {
-		AssertOk(l.Err("assertion failed: error existed"))
-		AssertOk(l.Err("error info: %s", e))
+		l.Err("assertion failed: error existed")
+		l.Err("error info: %s", e)
 	}
 }
 
@@ -112,6 +121,6 @@ func (l *Log) Assert(expr bool) {
 }
 
 func (l *Log) Fatal(s string, a ...any) {
-	AssertOk(l.Err("fatal: %s", fmt.Sprintf(s, a...)))
+	l.Err("fatal: %s", fmt.Sprintf(s, a...))
 	os.Exit(1)
 }

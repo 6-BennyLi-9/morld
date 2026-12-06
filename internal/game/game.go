@@ -59,7 +59,7 @@ func New(log *utils.Log) *Game {
 		titleFace: fonts.Load(28),
 		AppTitle:  appTitle,
 	}
-	utils.AssertOk(g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language()))
+	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
 }
 
@@ -67,7 +67,7 @@ func New(log *utils.Log) *Game {
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
 		lang := g.Locale.NextLanguage()
-		utils.AssertOk(g.Log.Info("language switched to %s", lang))
+		g.Log.Info("language switched to %s", lang)
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		g.Sounds.Play("ohno")

@@ -19,7 +19,7 @@ func main() {
 	ebiten.SetWindowTitle(g.AppTitle)
 
 	if err := ebiten.RunGame(g); err != nil {
-		utils.AssertOk(log.Err("run game: %v", err))
+		log.Err("error on run game: %v", err)
 	}
-	utils.AssertOk(log.Info("game exited"))
+	log.Info("game exited")
 }
