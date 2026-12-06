@@ -95,8 +95,8 @@ func (l *Log) write(msg LogMessage) error {
 
 func (l *Log) AssertOk(e error) {
 	if e != nil {
-		l.Err("assertion failed: error existed")
-		l.Err("error info: %s", e)
+		AssertOk(l.Err("assertion failed: error existed"))
+		AssertOk(l.Err("error info: %s", e))
 	}
 }
 
@@ -112,6 +112,6 @@ func (l *Log) Assert(expr bool) {
 }
 
 func (l *Log) Fatal(s string, a ...any) {
-	l.Err("fatal: %s", fmt.Sprintf(s, a...))
+	AssertOk(l.Err("fatal: %s", fmt.Sprintf(s, a...)))
 	os.Exit(1)
 }

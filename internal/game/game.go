@@ -2,12 +2,12 @@ package game
 
 import (
 	"image/color"
-	"log"
 
 	"github.com/6-BennyLi-9/morld/external/title"
 	"github.com/6-BennyLi-9/morld/internal/audio"
 	"github.com/6-BennyLi-9/morld/internal/fonts"
 	"github.com/6-BennyLi-9/morld/internal/i18n"
+	"github.com/6-BennyLi-9/morld/internal/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
@@ -26,6 +26,7 @@ const (
 
 // Game 实现了 ebiten.Game 接口
 type Game struct {
+	Log       *utils.Log
 	Sounds    *audio.Sounds
 	Locale    *i18n.Bundle
 	bodyFace  text.Face
@@ -33,37 +34,40 @@ type Game struct {
 	AppTitle  string
 }
 
-// New 创建游戏并加载所有资源
-func New() *Game {
+// New 创建游戏并加载所有资源, 重要事件写入 logger
+func New(log *utils.Log) *Game {
 	sounds := make(audio.Sounds)
-	err := sounds.Load("assets/audio/ohno.ogg", "ohno")
-	if err != nil {
-		log.Fatalf("load assets: %s", err)
+	if err := sounds.Load("assets/audio/ohno.ogg", "ohno"); err != nil {
+		log.Fatal("load assets: %v", err)
 	}
 
 	locale, err := i18n.Load("assets/locale", defaultLanguage)
 	if err != nil {
-		log.Fatalf("load locale: %s", err)
+		log.Fatal("load locale: %v", err)
 	}
 
 	appTitle, err := title.RandTitle(*locale)
 	if err != nil {
-		log.Fatalf("generating title: %s", err)
+		log.Fatal("generating title: %v", err)
 	}
 
-	return &Game{
+	g := &Game{
+		Log:       log,
 		Sounds:    &sounds,
 		Locale:    locale,
 		bodyFace:  fonts.Load(17),
 		titleFace: fonts.Load(28),
 		AppTitle:  appTitle,
 	}
+	utils.AssertOk(g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language()))
+	return g
 }
 
 // Update 推进一个逻辑帧
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
-		g.Locale.NextLanguage()
+		lang := g.Locale.NextLanguage()
+		utils.AssertOk(g.Log.Info("language switched to %s", lang))
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		g.Sounds.Play("ohno")
