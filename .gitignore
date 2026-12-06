@@ -20,5 +20,8 @@ go.work.sum
 .DS_Store
 Thumbs.db
 
+# Logs
+/logs
+
 # Agent
 .workbuddy
