@@ -107,7 +107,7 @@ func (l *Log) Parse[T any](x T, e error) T {
 
 func (l *Log) Assert(expr bool) {
 	if !expr {
-		AssertOk(fmt.Errorf("unexpected statement"))
+		l.AssertOk(fmt.Errorf("unexpected statement"))
 	}
 }
 

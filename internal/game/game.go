@@ -27,7 +27,7 @@ const (
 // Game 实现了 ebiten.Game 接口
 type Game struct {
 	Sounds    *audio.Sounds
-	locale    *i18n.Bundle
+	Locale    *i18n.Bundle
 	bodyFace  text.Face
 	titleFace text.Face
 	AppTitle  string
@@ -53,22 +53,17 @@ func New() *Game {
 
 	return &Game{
 		Sounds:    &sounds,
-		locale:    locale,
+		Locale:    locale,
 		bodyFace:  fonts.Load(17),
 		titleFace: fonts.Load(28),
 		AppTitle:  appTitle,
 	}
 }
 
-// Locale 返回当前使用的语言包, 便于外部检查本地化状态
-func (g *Game) Locale() *i18n.Bundle {
-	return g.locale
-}
-
 // Update 推进一个逻辑帧
 func (g *Game) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
-		g.locale.NextLanguage()
+		g.Locale.NextLanguage()
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		g.Sounds.Play("ohno")
@@ -84,13 +79,13 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	muted := color.RGBA{R: 0x8b, G: 0x98, B: 0xaa, A: 0xff}
 	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
 
-	t := g.locale.T
+	t := g.Locale.T
 	g.drawText(screen, g.AppTitle, textLeft, textTop, g.titleFace, accent)
 
 	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
 	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
 	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, g.bodyFace, normal)
-	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.locale.Languages())), textLeft, textTop+lineHeight*7, g.bodyFace, muted)
+	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, g.bodyFace, muted)
 
 	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, g.bodyFace, normal)
 	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, g.bodyFace, accent)
