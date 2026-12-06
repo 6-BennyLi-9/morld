@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: go build
+  vet:
+    name: go vet
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -38,5 +38,50 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+  build:
+    name: go build (${{ matrix.goos }}/${{ matrix.goarch }})
+    needs: vet
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - goos: windows
+            goarch: amd64
+            binary: morld.exe
+          - goos: linux
+            goarch: amd64
+            binary: morld
+          - goos: darwin
+            goarch: arm64
+            binary: morld
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
       - name: Build
-        run: bash build.sh
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          mkdir -p dist
+          go build -trimpath -o "dist/${{ matrix.binary }}" .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: morld-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: dist/${{ matrix.binary }}
+          if-no-files-found: error
