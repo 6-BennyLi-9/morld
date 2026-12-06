@@ -3,6 +3,7 @@ package game
 import (
 	"image/color"
 
+	"github.com/6-BennyLi-9/morld/assets"
 	"github.com/6-BennyLi-9/morld/external/title"
 	"github.com/6-BennyLi-9/morld/internal/audio"
 	"github.com/6-BennyLi-9/morld/internal/fonts"
@@ -37,11 +38,11 @@ type Game struct {
 // New 创建游戏并加载所有资源, 重要事件写入 logger
 func New(log *utils.Log) *Game {
 	sounds := make(audio.Sounds)
-	if err := sounds.Load("assets/audio/ohno.ogg", "ohno"); err != nil {
+	if err := sounds.LoadFS(assets.FS, "audio/ohno.ogg", "ohno"); err != nil {
 		log.Fatal("load assets: %v", err)
 	}
 
-	locale, err := i18n.Load("assets/locale", defaultLanguage)
+	locale, err := i18n.LoadFS(assets.FS, "locale", defaultLanguage)
 	if err != nil {
 		log.Fatal("load locale: %v", err)
 	}

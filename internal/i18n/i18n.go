@@ -3,7 +3,9 @@ package i18n
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -17,10 +19,19 @@ type Bundle struct {
 	fallback string
 }
 
-// Load 从 dir 中读取所有 *.json 语言包, 并把 defaultLanguage 设为默认语言
-// 目录中没有任何语言包, 或默认语言包缺失时返回错误
+// Load 从磁盘目录 dir 中读取所有 *.json 语言包, 并把 defaultLanguage 设为默认语言
 func Load(dir, defaultLanguage string) (*Bundle, error) {
-	entries, err := os.ReadDir(dir)
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return nil, fmt.Errorf("resolve locale directory %q: %w", dir, err)
+	}
+	return LoadFS(os.DirFS(filepath.Dir(abs)), filepath.Base(abs), defaultLanguage)
+}
+
+// LoadFS 从 fsys 的 dir 目录中读取所有 *.json 语言包, dir 使用斜杠分隔
+// 目录中没有任何语言包, 或默认语言包缺失时返回错误
+func LoadFS(fsys fs.FS, dir, defaultLanguage string) (*Bundle, error) {
+	entries, err := fs.ReadDir(fsys, dir)
 	if err != nil {
 		return nil, fmt.Errorf("read locale directory %q: %w", dir, err)
 	}
@@ -30,12 +41,12 @@ func Load(dir, defaultLanguage string) (*Bundle, error) {
 		fallback: defaultLanguage,
 	}
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".json") {
+		if entry.IsDir() || !strings.EqualFold(path.Ext(entry.Name()), ".json") {
 			continue
 		}
 
-		lang := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
-		data, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		lang := strings.TrimSuffix(entry.Name(), path.Ext(entry.Name()))
+		data, err := fs.ReadFile(fsys, path.Join(dir, entry.Name()))
 		if err != nil {
 			return nil, fmt.Errorf("read locale file %q: %w", entry.Name(), err)
 		}
