@@ -18,6 +18,7 @@ func main() {
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle(g.AppTitle)
 
+	log.Info("game started")
 	log.AssertOk(ebiten.RunGame(g))
 	log.Info("game exited")
 }
