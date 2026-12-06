@@ -1,8 +1,8 @@
 package game
 
 import (
-	"fmt"
 	"image/color"
+	"log"
 
 	"github.com/6-BennyLi-9/morld/external/title"
 	"github.com/6-BennyLi-9/morld/internal/audio"
@@ -26,7 +26,7 @@ const (
 
 // Game 实现了 ebiten.Game 接口。
 type Game struct {
-	MSounds   *audio.Sounds
+	Sounds    *audio.Sounds
 	locale    *i18n.Bundle
 	bodyFace  text.Face
 	titleFace text.Face
@@ -34,30 +34,30 @@ type Game struct {
 }
 
 // New 创建游戏并加载所有资源。
-func New() (*Game, error) {
+func New() *Game {
 	sounds := make(audio.Sounds)
 	err := sounds.Load("assets/audio/ohno.ogg", "ohno")
 	if err != nil {
-		return nil, fmt.Errorf("load assets: %w", err)
+		log.Fatalf("load assets: %s", err)
 	}
 
 	locale, err := i18n.Load("assets/locale", defaultLanguage)
 	if err != nil {
-		return nil, fmt.Errorf("load locale: %w", err)
+		log.Fatalf("load locale: %s", err)
 	}
 
 	appTitle, err := title.RandTitle(*locale)
 	if err != nil {
-		return nil, fmt.Errorf("generating title: %w", err)
+		log.Fatalf("generating title: %s", err)
 	}
 
 	return &Game{
-		MSounds:   &sounds,
+		Sounds:    &sounds,
 		locale:    locale,
 		bodyFace:  fonts.Load(17),
 		titleFace: fonts.Load(28),
 		AppTitle:  appTitle,
-	}, nil
+	}
 }
 
 // Locale 返回当前使用的语言包，便于外部检查本地化状态。
@@ -71,7 +71,7 @@ func (g *Game) Update() error {
 		g.locale.NextLanguage()
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		g.MSounds.Play("ohno")
+		g.Sounds.Play("ohno")
 	}
 	return nil
 }

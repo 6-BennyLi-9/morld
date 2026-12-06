@@ -10,7 +10,7 @@ func main() {
 	ebiten.SetWindowSize(game.ScreenWidth, game.ScreenHeight)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 
-	g := utils.Parse(game.New())
+	g := game.New()
 
 	ebiten.SetWindowTitle(g.AppTitle)
 	utils.AssertOk(ebiten.RunGame(g))
