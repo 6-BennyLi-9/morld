@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// Bundle 保存已加载的语言包、当前语言和默认语言
+// Bundle 保存已加载的语言包, 当前语言和默认语言
 type Bundle struct {
 	messages map[string]map[string]string
 	order    []string
@@ -17,8 +17,8 @@ type Bundle struct {
 	fallback string
 }
 
-// Load 从 dir 中读取所有 *.json 语言包，并把 defaultLanguage 设为默认语言
-// 目录中没有任何语言包，或默认语言包缺失时返回错误
+// Load 从 dir 中读取所有 *.json 语言包, 并把 defaultLanguage 设为默认语言
+// 目录中没有任何语言包, 或默认语言包缺失时返回错误
 func Load(dir, defaultLanguage string) (*Bundle, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -79,7 +79,7 @@ func (b *Bundle) HasLanguage(lang string) bool {
 	return ok
 }
 
-// SetLanguage 切换当前语言；语言包不存在时返回错误
+// SetLanguage 切换当前语言; 语言包不存在时返回错误
 func (b *Bundle) SetLanguage(lang string) error {
 	if !b.HasLanguage(lang) {
 		return fmt.Errorf("language %q is not loaded; available languages: %s", lang, strings.Join(b.order, ", "))
@@ -99,7 +99,7 @@ func (b *Bundle) NextLanguage() string {
 	return b.current
 }
 
-// T 返回 key 在当前语言下的文案；可选参数会传给 fmt.Sprintf
+// T 返回 key 在当前语言下的文案; 可选参数会传给 fmt.Sprintf
 // 当前语言缺少该 key 时会按主子标签和默认语言依次回退
 func (b *Bundle) T(key string, args ...any) string {
 	text := b.lookup(b.current, key)
@@ -118,7 +118,7 @@ func (b *Bundle) T(key string, args ...any) string {
 	return text
 }
 
-// lookup 只查询单一语言包，不执行回退
+// lookup 只查询单一语言包, 不执行回退
 func (b *Bundle) lookup(lang, key string) string {
 	return b.messages[lang][key]
 }
