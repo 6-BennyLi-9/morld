@@ -8,7 +8,7 @@ import (
 type LogMessage string
 
 func Stamp(x rune) string {
-	return time.Now().UTC().String() + fmt.Sprintf("[ %c ]", x)
+	return time.Now().UTC().String() + fmt.Sprintf(" [%c] ", x)
 }
 
 func Fmt(x rune, s string, a ...any) LogMessage {
