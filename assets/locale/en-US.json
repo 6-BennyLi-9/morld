@@ -1,15 +1,15 @@
 {
   "app.title.1": "MORLD",
   "app.title.count": "1",
+  "card.defend.desc": "Gain 5 block",
+  "card.defend.name": "Defend",
+  "card.strike.desc": "Deal 6 damage",
+  "card.strike.name": "Strike",
   "language.name": "English",
   "screen.fps": "TPS: %d / FPS: %.0f",
   "screen.language_hint": "Press L to switch language",
   "screen.play_hint": "Press SPACE or click to play ohno.ogg",
   "screen.test_args": "Current language: %s | %d locale files loaded",
   "screen.test_message": "Hello from the locale pack!",
-  "screen.test_title": "Localization test",
-  "card.strike.name": "Strike",
-  "card.strike.desc": "Deal 6 damage",
-  "card.defend.name": "Defend",
-  "card.defend.desc": "Gain 5 block"
+  "screen.test_title": "Localization test"
 }

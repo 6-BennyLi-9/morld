@@ -1,15 +1,15 @@
 {
   "app.title.1": "MORLD",
   "app.title.count": "1",
+  "card.defend.desc": "5 ブロックを得る",
+  "card.defend.name": "ディフェンド",
+  "card.strike.desc": "6 ダメージを与える",
+  "card.strike.name": "ストライク",
   "language.name": "日本語",
   "screen.fps": "TPS: %d / FPS: %.0f",
   "screen.language_hint": "L キーで言語を切り替え",
   "screen.play_hint": "SPACE キーまたはクリックで ohno.ogg を再生",
   "screen.test_args": "現在の言語：%s | 読み込み済み言語パック：%d 個",
   "screen.test_message": "言語パックからのテスト表示です！",
-  "screen.test_title": "ローカライズテスト",
-  "card.strike.name": "ストライク",
-  "card.strike.desc": "6 ダメージを与える",
-  "card.defend.name": "ディフェンド",
-  "card.defend.desc": "5 ブロックを得る"
+  "screen.test_title": "ローカライズテスト"
 }
