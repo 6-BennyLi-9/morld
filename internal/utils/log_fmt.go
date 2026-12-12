@@ -26,3 +26,7 @@ func WarnF(s string, a ...any) LogMessage {
 func ErrF(s string, a ...any) LogMessage {
 	return Fmt('E', s, a...)
 }
+
+func DbgF(s string, a ...any) LogMessage {
+	return Fmt('D', s, a...)
+}

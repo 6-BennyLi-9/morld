@@ -60,6 +60,9 @@ func (l *Log) WarnUnchecked(s string, a ...any) error {
 func (l *Log) ErrUnchecked(s string, a ...any) error {
 	return l.write(ErrF(s, a...))
 }
+func (l *Log) DbgUnchecked(s string, a ...any) error {
+	return l.write(DbgF(s, a...))
+}
 
 func (l *Log) Info(s string, a ...any) {
 	AssertOk(l.InfoUnchecked(s, a...))
@@ -69,6 +72,9 @@ func (l *Log) Warn(s string, a ...any) {
 }
 func (l *Log) Err(s string, a ...any) {
 	AssertOk(l.ErrUnchecked(s, a...))
+}
+func (l *Log) Dbg(s string, a ...any) {
+	AssertOk(l.DbgUnchecked(s, a...))
 }
 
 // Close 关闭日志文件, 重复调用是安全的
