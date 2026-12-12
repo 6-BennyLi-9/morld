@@ -4,10 +4,10 @@ BINARY := bin/morld.exe
 .PHONY: run build test tidy vet fmt clean
 
 run:
-	$(GO) run ./cmd/morld
+	$(GO) run .
 
 build:
-	$(GO) build -o $(BINARY) ./cmd/morld
+	$(GO) build -o $(BINARY) .
 
 test:
 	$(GO) test ./...

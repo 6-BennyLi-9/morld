@@ -3,6 +3,8 @@ package audio
 import (
 	"encoding/binary"
 	"fmt"
+	"io"
+	"io/fs"
 	"math"
 	"os"
 	"sync"
@@ -41,15 +43,31 @@ func Load(path string) (*Sound, error) {
 	}
 	defer f.Close()
 
-	samples, format, err := oggvorbis.ReadAll(f)
+	return LoadReader(f, path)
+}
+
+// LoadFS 从 fsys 中解码指定路径的 OGG/Vorbis 文件
+func LoadFS(fsys fs.FS, path string) (*Sound, error) {
+	f, err := fsys.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("decode ogg %q: %w", path, err)
+		return nil, fmt.Errorf("open audio %q: %w", path, err)
+	}
+	defer f.Close()
+
+	return LoadReader(f, path)
+}
+
+// LoadReader 从任意读取源解码 OGG/Vorbis 文件, name 仅用于错误信息
+func LoadReader(r io.Reader, name string) (*Sound, error) {
+	samples, format, err := oggvorbis.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("decode ogg %q: %w", name, err)
 	}
 	if format.SampleRate != SampleRate {
-		return nil, fmt.Errorf("audio %q: sample rate %d, want %d", path, format.SampleRate, SampleRate)
+		return nil, fmt.Errorf("audio %q: sample rate %d, want %d", name, format.SampleRate, SampleRate)
 	}
 	if format.Channels != 2 {
-		return nil, fmt.Errorf("audio %q: %d channels, want stereo", path, format.Channels)
+		return nil, fmt.Errorf("audio %q: %d channels, want stereo", name, format.Channels)
 	}
 
 	data := make([]byte, len(samples)*4)
@@ -81,4 +99,14 @@ func (s Sounds) Load(path string, name string) error {
 		s[name] = res
 		return nil
 	}
+}
+
+// LoadFS 从 fsys 中加载音频并注册到指定名称
+func (s Sounds) LoadFS(fsys fs.FS, path string, name string) error {
+	res, err := LoadFS(fsys, path)
+	if err != nil {
+		return err
+	}
+	s[name] = res
+	return nil
 }
