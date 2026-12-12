@@ -1,0 +1,15 @@
+{
+  "id": "defend",
+  "name": "card.defend.name",
+  "description": "card.defend.desc",
+  "kind": "skill",
+  "rarity": "basic",
+  "cost": 1,
+  "target": "self",
+  "effects": [
+    {
+      "kind": "block",
+      "value": 5
+    }
+  ]
+}

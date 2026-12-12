@@ -1,0 +1,15 @@
+{
+  "id": "strike",
+  "name": "card.strike.name",
+  "description": "card.strike.desc",
+  "kind": "attack",
+  "rarity": "basic",
+  "cost": 1,
+  "target": "enemy",
+  "effects": [
+    {
+      "kind": "damage",
+      "value": 6
+    }
+  ]
+}

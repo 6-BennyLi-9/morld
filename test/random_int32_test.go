@@ -6,31 +6,33 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/rng"
 )
 
-// 验证 GenerateNxt 生成的值始终落在 [Min(), Max()) 区间内
-// 并在多次采样后覆盖该区间的全部可生成值
-func TestRandomIntGenerateNxtInRange(t *testing.T) {
-	random := rng.NewRandomIntWithSeed(-3, 4, 42)
+// 验证 GenerateNxt 的采样能覆盖正负两侧及完整 int32 的高低位, 不受区间参数限制
+func TestRandomInt32CoversFullRange(t *testing.T) {
+	random := rng.NewRandomInt32WithSeed(42)
 
-	seen := make(map[int32]bool)
-	for i := 0; i < 1000; i++ {
+	var hasNegative, hasPositive, hasHighBit bool
+	for i := 0; i < 10000; i++ {
 		got := random.GenerateNxt()
-		if got < random.Min() || got >= random.Max() {
-			t.Fatalf("GenerateNxt() = %d, want [%d, %d)", got, random.Min(), random.Max())
+		if got < 0 {
+			hasNegative = true
 		}
-		seen[got] = true
+		if got > 0 {
+			hasPositive = true
+		}
+		if uint32(got)>>31 == 1 {
+			hasHighBit = true
+		}
 	}
 
-	for value := random.Min(); value < random.Max(); value++ {
-		if !seen[value] {
-			t.Errorf("value %d was never generated", value)
-		}
+	if !hasNegative || !hasPositive || !hasHighBit {
+		t.Fatalf("GenerateNxt() samples did not cover the full int32 range: negative=%t positive=%t highBit=%t", hasNegative, hasPositive, hasHighBit)
 	}
 }
 
-// 验证相同种子与区间会产生相同的随机序列
-func TestRandomIntDeterministicWithSeed(t *testing.T) {
-	first := rng.NewRandomIntWithSeed(1, 100, 7)
-	second := rng.NewRandomIntWithSeed(1, 100, 7)
+// 验证相同种子会产生相同的随机序列
+func TestRandomInt32DeterministicWithSeed(t *testing.T) {
+	first := rng.NewRandomInt32WithSeed(7)
+	second := rng.NewRandomInt32WithSeed(7)
 
 	for i := 0; i < 100; i++ {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
@@ -40,9 +42,9 @@ func TestRandomIntDeterministicWithSeed(t *testing.T) {
 }
 
 // 验证 SetSeed 能把生成器重置到指定种子对应的随机序列
-func TestRandomIntSetSeed(t *testing.T) {
-	first := rng.NewRandomIntWithSeed(0, 10, 1)
-	second := rng.NewRandomIntWithSeed(0, 10, 2)
+func TestRandomInt32SetSeed(t *testing.T) {
+	first := rng.NewRandomInt32WithSeed(1)
+	second := rng.NewRandomInt32WithSeed(2)
 
 	want := make([]int32, 20)
 	for i := range want {

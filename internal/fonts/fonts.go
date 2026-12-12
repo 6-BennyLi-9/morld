@@ -8,19 +8,20 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"golang.org/x/image/font"
+	"golang.org/x/image/font/basicfont"
 	"golang.org/x/image/font/opentype"
 )
 
 // Load 按平台候选列表加载指定像素大小的系统字体
-// 找不到可用字体时记录一条提示并返回 nil
+// 找不到可用字体时回退到内置字体, 保证永不返回 nil
 func Load(size float64) text.Face {
 	for _, path := range candidates() {
 		if face := loadFile(path, size); face != nil {
 			return face
 		}
 	}
-	log.Printf("未找到可用的中文字体，非 ASCII 字符可能显示为方框")
-	return nil
+	log.Printf("未找到可用的中文字体, 回退到内置字体")
+	return text.NewGoXFace(basicfont.Face7x13)
 }
 
 // candidates 返回当前平台的系统字体候选路径
