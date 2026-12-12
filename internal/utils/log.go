@@ -180,9 +180,8 @@ func (l *Log) writeRaw(p []byte) error {
 		}
 	}
 	if l.out != nil {
-		if _, err := l.out.Write(p); err != nil {
-			return fmt.Errorf("print stdout: %w", err)
-		}
+		// 双击启动时 stdout 可能无有效句柄, 写入失败不应中断日志记录
+		_, _ = l.out.Write(p)
 	}
 	return nil
 }
@@ -194,17 +193,25 @@ func (l *Log) write(msg LogMessage) error {
 	if _, err := fmt.Fprintln(l.file, msg); err != nil {
 		return fmt.Errorf("write log file %q: %w", l.path, err)
 	}
-	if _, err := fmt.Fprintln(l.out, msg); err != nil {
-		return fmt.Errorf("print log: %w", err)
+	if l.out != nil {
+		// 双击启动时 stdout 可能无有效句柄, 写入失败不应触发错误递归
+		_, _ = fmt.Fprintln(l.out, msg)
 	}
 	return nil
 }
 
+// AssertOk 将错误直接写入文件, 不走 Err 以避免写入失败时再次触发 AssertOk 造成递归
 func (l *Log) AssertOk(e error) {
-	if e != nil {
-		l.Err("assertion failed: error existed")
-		l.Err("error info: %s", e)
+	if e == nil {
+		return
 	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.file == nil {
+		return
+	}
+	_, _ = fmt.Fprintln(l.file, ErrF("assertion failed: error existed"))
+	_, _ = fmt.Fprintln(l.file, ErrF("error info: %s", e))
 }
 
 func (l *Log) Parse[T any](x T, e error) T {
