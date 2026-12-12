@@ -5,6 +5,7 @@
 *.dll
 *.so
 *.dylib
+*.pak
 *.test
 *.out
 
