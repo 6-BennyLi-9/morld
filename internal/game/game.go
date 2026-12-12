@@ -10,7 +10,6 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/i18n"
 	"github.com/6-BennyLi-9/morld/internal/utils"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
@@ -32,6 +31,7 @@ type Game struct {
 	bodyFace  text.Face
 	titleFace text.Face
 	AppTitle  string
+	Hub       *EventHub
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -68,20 +68,16 @@ func New(log *utils.Log) *Game {
 		bodyFace:  fonts.Load(17),
 		titleFace: fonts.Load(28),
 		AppTitle:  appTitle,
+		Hub:       &EventHub{},
 	}
 	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
 }
 
 // Update 推进一个逻辑帧
+// 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
-		lang := g.Locale.NextLanguage()
-		g.Log.Info("language switched to %s", lang)
-	}
-	if inpututil.IsKeyJustPressed(ebiten.KeySpace) || inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
-		g.Sounds.Play("ohno")
-	}
+	g.Hub.Activate(g)
 	return nil
 }
 
