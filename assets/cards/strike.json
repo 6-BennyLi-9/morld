@@ -11,14 +11,5 @@
       "kind": "damage",
       "value": 6
     }
-  ],
-  "upgrade": {
-    "cost_delta": 0,
-    "effects": [
-      {
-        "kind": "damage",
-        "value": 9
-      }
-    ]
-  }
+  ]
 }

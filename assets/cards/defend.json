@@ -11,14 +11,5 @@
       "kind": "block",
       "value": 5
     }
-  ],
-  "upgrade": {
-    "cost_delta": 0,
-    "effects": [
-      {
-        "kind": "block",
-        "value": 8
-      }
-    ]
-  }
+  ]
 }
