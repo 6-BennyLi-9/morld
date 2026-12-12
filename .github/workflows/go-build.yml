@@ -70,18 +70,26 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
+      - name: Pack assets
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          go run ./tools/packres -src assets -out dist/assets.pak
+
       - name: Build
         env:
           CGO_ENABLED: "0"
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
         run: |
-          mkdir -p dist
           go build -trimpath -o "dist/${{ matrix.binary }}" .
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: morld-${{ matrix.goos }}-${{ matrix.goarch }}
-          path: dist/${{ matrix.binary }}
+          path: |
+            dist/${{ matrix.binary }}
+            dist/assets.pak
           if-no-files-found: error

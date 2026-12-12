@@ -37,12 +37,22 @@ type Game struct {
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
 func New(log *utils.Log) *Game {
+	archivePath := assets.DefaultPath()
+	archive, err := assets.Open(archivePath)
+	if err != nil {
+		log.Fatal("open asset archive %q: %v", archivePath, err)
+	}
+	defer func() {
+		utils.AssertOk(archive.Close())
+	}()
+	log.Info("asset archive: %s", archivePath)
+
 	sounds := make(audio.Sounds)
-	if err := sounds.LoadFS(assets.FS, "audio/ohno.ogg", "ohno"); err != nil {
-		log.Fatal("load assets: %v", err)
+	if err := sounds.LoadFS(archive, "audio/ohno.ogg", "ohno"); err != nil {
+		log.Fatal("load audio: %v", err)
 	}
 
-	locale, err := i18n.LoadFS(assets.FS, "locale", defaultLanguage)
+	locale, err := i18n.LoadFS(archive, "locale", defaultLanguage)
 	if err != nil {
 		log.Fatal("load locale: %v", err)
 	}
