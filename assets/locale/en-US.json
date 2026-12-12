@@ -7,5 +7,9 @@
   "screen.play_hint": "Press SPACE or click to play ohno.ogg",
   "screen.test_args": "Current language: %s | %d locale files loaded",
   "screen.test_message": "Hello from the locale pack!",
-  "screen.test_title": "Localization test"
+  "screen.test_title": "Localization test",
+  "card.strike.name": "Strike",
+  "card.strike.desc": "Deal 6 damage",
+  "card.defend.name": "Defend",
+  "card.defend.desc": "Gain 5 block"
 }

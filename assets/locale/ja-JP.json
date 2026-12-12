@@ -7,5 +7,9 @@
   "screen.play_hint": "SPACE キーまたはクリックで ohno.ogg を再生",
   "screen.test_args": "現在の言語：%s | 読み込み済み言語パック：%d 個",
   "screen.test_message": "言語パックからのテスト表示です！",
-  "screen.test_title": "ローカライズテスト"
+  "screen.test_title": "ローカライズテスト",
+  "card.strike.name": "ストライク",
+  "card.strike.desc": "6 ダメージを与える",
+  "card.defend.name": "ディフェンド",
+  "card.defend.desc": "5 ブロックを得る"
 }

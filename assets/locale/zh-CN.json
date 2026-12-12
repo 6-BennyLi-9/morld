@@ -8,5 +8,9 @@
   "screen.play_hint": "按空格键或点击鼠标播放 ohno.ogg",
   "screen.test_args": "当前语言：%s | 已加载 %d 个语言包",
   "screen.test_message": "你好，这是来自语言包的测试内容！",
-  "screen.test_title": "本地化测试"
+  "screen.test_title": "本地化测试",
+  "card.strike.name": "打击",
+  "card.strike.desc": "造成 6 点伤害",
+  "card.defend.name": "防御",
+  "card.defend.desc": "获得 5 点格挡"
 }
