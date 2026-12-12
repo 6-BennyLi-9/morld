@@ -19,6 +19,8 @@ type Bundle struct {
 	fallback string
 }
 
+type BundleKey string
+
 // Load 从磁盘目录 dir 中读取所有 *.json 语言包, 并把 defaultLanguage 设为默认语言
 func Load(dir, defaultLanguage string) (*Bundle, error) {
 	abs, err := filepath.Abs(dir)
@@ -127,6 +129,9 @@ func (b *Bundle) T(key string, args ...any) string {
 		return fmt.Sprintf(text, args...)
 	}
 	return text
+}
+func (b *Bundle) K(key BundleKey, args ...any) string {
+	return b.T(string(key), args...)
 }
 
 // lookup 只查询单一语言包, 不执行回退
