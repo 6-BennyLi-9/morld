@@ -33,6 +33,9 @@ func Load(dir, defaultLanguage string) (*Bundle, error) {
 // LoadFS 从 fsys 的 dir 目录中读取所有 *.json 语言包, dir 使用斜杠分隔
 // 目录中没有任何语言包, 或默认语言包缺失时返回错误
 func LoadFS(fsys fs.FS, dir, defaultLanguage string) (*Bundle, error) {
+	if fsys == nil {
+		return nil, fmt.Errorf("nil file system")
+	}
 	entries, err := fs.ReadDir(fsys, dir)
 	if err != nil {
 		return nil, fmt.Errorf("read locale directory %q: %w", dir, err)

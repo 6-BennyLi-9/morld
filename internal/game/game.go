@@ -10,7 +10,6 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/i18n"
 	"github.com/6-BennyLi-9/morld/internal/utils"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
@@ -108,12 +107,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, g.bodyFace, muted)
 }
 
-// drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
+// drawText 使用已加载的字体绘制文本, 字体由 fonts.Load 保证有效
 func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
-	if face == nil {
-		ebitenutil.DebugPrintAt(screen, str, int(x), int(y))
-		return
-	}
 	op := &text.DrawOptions{}
 	op.GeoM.Translate(x, y)
 	op.ColorScale.ScaleWithColor(col)

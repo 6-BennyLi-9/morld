@@ -18,6 +18,30 @@ const (
 	DeckZone
 )
 
+// mustPile 校验牌堆有效, 空指针属于调用错误, 直接 panic 以免空状态在运行时扩散
+func mustPile(p *Pile) *Pile {
+	if p == nil {
+		panic("card: nil Pile")
+	}
+	return p
+}
+
+// mustDeck 校验持久牌组有效
+func mustDeck(d *Deck) *Deck {
+	if d == nil {
+		panic("card: nil Deck")
+	}
+	return d
+}
+
+// mustPiles 校验战斗牌堆集合有效
+func mustPiles(p *Piles) *Piles {
+	if p == nil {
+		panic("card: nil Piles")
+	}
+	return p
+}
+
 // shuffleIndex 把随机生成器输出的 int32 均匀映射到 [0, n)
 func shuffleIndex(src rng.RandomGenerator[int32], n int) int {
 	limit := ^uint32(0) / uint32(n) * uint32(n)
@@ -42,33 +66,22 @@ func NewPile(zone Zone) *Pile {
 
 // Zone 返回牌堆所属区域
 func (p *Pile) Zone() Zone {
-	if p == nil {
-		return DeckZone
-	}
-	return p.zone
+	return mustPile(p).zone
 }
 
 // Len 返回牌堆中的卡牌数量
 func (p *Pile) Len() int {
-	if p == nil {
-		return 0
-	}
-	return len(p.cards)
+	return len(mustPile(p).cards)
 }
 
 // Cards 返回牌堆内容的副本, 从堆底到堆顶排列
 func (p *Pile) Cards() []*Card {
-	if p == nil {
-		return nil
-	}
-	return append([]*Card(nil), p.cards...)
+	return append([]*Card(nil), mustPile(p).cards...)
 }
 
 // Clear 清空牌堆
 func (p *Pile) Clear() {
-	if p == nil {
-		return
-	}
+	p = mustPile(p)
 	p.cards = p.cards[:0]
 }
 
@@ -84,17 +97,19 @@ func (p *Pile) AddBottom(c *Card) {
 	p.cards = append([]*Card{c}, p.cards...)
 }
 
-// Peek 查看堆顶卡牌但不移除
+// Peek 查看堆顶卡牌但不移除, 空牌堆返回 false
 func (p *Pile) Peek() (*Card, bool) {
-	if p == nil || len(p.cards) == 0 {
+	p = mustPile(p)
+	if len(p.cards) == 0 {
 		return nil, false
 	}
 	return p.cards[len(p.cards)-1], true
 }
 
-// Pop 从堆顶取出卡牌
+// Pop 从堆顶取出卡牌, 空牌堆返回 false
 func (p *Pile) Pop() (*Card, bool) {
-	if p == nil || len(p.cards) == 0 {
+	p = mustPile(p)
+	if len(p.cards) == 0 {
 		return nil, false
 	}
 	last := len(p.cards) - 1
@@ -106,9 +121,7 @@ func (p *Pile) Pop() (*Card, bool) {
 
 // Take 按 UID 从牌堆任意位置取出卡牌
 func (p *Pile) Take(uid UID) (*Card, bool) {
-	if p == nil {
-		return nil, false
-	}
+	p = mustPile(p)
 	for i, c := range p.cards {
 		if c.UID() != uid {
 			continue
@@ -124,10 +137,7 @@ func (p *Pile) Take(uid UID) (*Card, bool) {
 
 // Contains 报告牌堆中是否存在指定 UID 的卡牌
 func (p *Pile) Contains(uid UID) bool {
-	if p == nil {
-		return false
-	}
-	for _, c := range p.cards {
+	for _, c := range mustPile(p).cards {
 		if c.UID() == uid {
 			return true
 		}
@@ -137,7 +147,8 @@ func (p *Pile) Contains(uid UID) bool {
 
 // Shuffle 用 Fisher-Yates 算法原地洗牌, 随机源复用 rng.RandomGenerator
 func (p *Pile) Shuffle(random rng.RandomGenerator[int32]) {
-	if p == nil || len(p.cards) < 2 {
+	p = mustPile(p)
+	if len(p.cards) < 2 {
 		return
 	}
 	if random == nil {
@@ -151,7 +162,11 @@ func (p *Pile) Shuffle(random rng.RandomGenerator[int32]) {
 
 // MoveAllTo 把全部卡牌按原顺序移动到目标牌堆, 返回移动张数
 func (p *Pile) MoveAllTo(dst *Pile) int {
-	if p == nil || dst == nil || p == dst || len(p.cards) == 0 {
+	p = mustPile(p)
+	if dst == nil {
+		panic("card: nil destination Pile")
+	}
+	if p == dst || len(p.cards) == 0 {
 		return 0
 	}
 	n := len(p.cards)
@@ -161,9 +176,7 @@ func (p *Pile) MoveAllTo(dst *Pile) int {
 }
 
 func (p *Pile) assertCard(c *Card) {
-	if p == nil {
-		panic("card: nil Pile")
-	}
+	mustPile(p)
 	if c == nil {
 		panic("card: nil Card")
 	}
@@ -185,9 +198,7 @@ func NewDeck(cards ...*Card) *Deck {
 
 // Add 加入一张卡牌
 func (d *Deck) Add(c *Card) {
-	if d == nil {
-		panic("card: nil Deck")
-	}
+	mustDeck(d)
 	if c == nil {
 		panic("card: nil Card")
 	}
@@ -196,9 +207,7 @@ func (d *Deck) Add(c *Card) {
 
 // Remove 按 UID 移除一张卡牌
 func (d *Deck) Remove(uid UID) (*Card, bool) {
-	if d == nil {
-		return nil, false
-	}
+	d = mustDeck(d)
 	for i, c := range d.cards {
 		if c.UID() != uid {
 			continue
@@ -214,26 +223,17 @@ func (d *Deck) Remove(uid UID) (*Card, bool) {
 
 // Cards 返回牌组内容的副本
 func (d *Deck) Cards() []*Card {
-	if d == nil {
-		return nil
-	}
-	return append([]*Card(nil), d.cards...)
+	return append([]*Card(nil), mustDeck(d).cards...)
 }
 
 // Len 返回牌组中的卡牌数量
 func (d *Deck) Len() int {
-	if d == nil {
-		return 0
-	}
-	return len(d.cards)
+	return len(mustDeck(d).cards)
 }
 
 // Contains 报告牌组中是否存在指定 UID 的卡牌
 func (d *Deck) Contains(uid UID) bool {
-	if d == nil {
-		return false
-	}
-	for _, c := range d.cards {
+	for _, c := range mustDeck(d).cards {
 		if c.UID() == uid {
 			return true
 		}
@@ -243,6 +243,7 @@ func (d *Deck) Contains(uid UID) bool {
 
 // Clone 复制牌组并为每张卡分配新的 UID
 func (d *Deck) Clone() *Deck {
+	d = mustDeck(d)
 	cloned := NewDeck()
 	for _, c := range d.Cards() {
 		cloned.Add(c.Clone())
@@ -259,8 +260,9 @@ type Piles struct {
 	random      rng.RandomGenerator[int32]
 }
 
-// NewPiles 从牌组的克隆创建战斗牌堆并洗入抽牌堆
+// NewPiles 从牌组的克隆创建战斗牌堆并洗入抽牌堆, 拒绝空牌组
 func NewPiles(deck *Deck, random rng.RandomGenerator[int32]) *Piles {
+	mustDeck(deck)
 	if random == nil {
 		random = rng.NewRandomInt32()
 	}
@@ -271,20 +273,16 @@ func NewPiles(deck *Deck, random rng.RandomGenerator[int32]) *Piles {
 		ExhaustPile: NewPile(ExhaustZone),
 		random:      random,
 	}
-	if deck != nil {
-		for _, c := range deck.Cards() {
-			p.DrawPile.Add(c.Clone())
-		}
+	for _, c := range deck.Cards() {
+		p.DrawPile.Add(c.Clone())
 	}
 	p.DrawPile.Shuffle(p.random)
 	return p
 }
 
-// Pile 返回指定区域的战斗牌堆, 持久牌组不属于战斗牌堆
+// Pile 返回指定区域的战斗牌堆, 持久牌组区域没有对应牌堆
 func (p *Piles) Pile(zone Zone) (*Pile, bool) {
-	if p == nil {
-		return nil, false
-	}
+	mustPiles(p)
 	switch zone {
 	case DrawZone:
 		return p.DrawPile, true
@@ -301,14 +299,13 @@ func (p *Piles) Pile(zone Zone) (*Pile, bool) {
 
 // Total 返回四个战斗牌堆中的卡牌总数
 func (p *Piles) Total() int {
-	if p == nil {
-		return 0
-	}
+	p = mustPiles(p)
 	return p.DrawPile.Len() + p.HandPile.Len() + p.DiscardPile.Len() + p.ExhaustPile.Len()
 }
 
 // DrawOne 抽一张牌, 抽牌堆空时自动把弃牌堆洗回, 两堆都空时返回 false
 func (p *Piles) DrawOne() (*Card, bool) {
+	p = mustPiles(p)
 	p.ensureDraw()
 	c, ok := p.DrawPile.Pop()
 	if !ok {
@@ -320,6 +317,7 @@ func (p *Piles) DrawOne() (*Card, bool) {
 
 // Draw 最多抽 n 张牌, 返回本次实际抽到的卡牌
 func (p *Piles) Draw(n int) []*Card {
+	mustPiles(p)
 	drawn := make([]*Card, 0, max(n, 0))
 	for i := 0; i < n; i++ {
 		c, ok := p.DrawOne()
@@ -333,6 +331,7 @@ func (p *Piles) Draw(n int) []*Card {
 
 // Discard 把手牌中的一张牌移入弃牌堆
 func (p *Piles) Discard(uid UID) bool {
+	p = mustPiles(p)
 	c, ok := p.HandPile.Take(uid)
 	if !ok {
 		return false
@@ -343,6 +342,7 @@ func (p *Piles) Discard(uid UID) bool {
 
 // Play 把手牌中的一张牌移出手牌, 按 Exhaust 关键词决定进入消耗堆或弃牌堆
 func (p *Piles) Play(uid UID) (Zone, bool) {
+	p = mustPiles(p)
 	c, ok := p.HandPile.Take(uid)
 	if !ok {
 		return DeckZone, false
@@ -357,6 +357,7 @@ func (p *Piles) Play(uid UID) (Zone, bool) {
 
 // Exhaust 把卡牌从手牌, 抽牌堆或弃牌堆移入消耗堆
 func (p *Piles) Exhaust(uid UID) bool {
+	p = mustPiles(p)
 	for _, src := range []*Pile{p.HandPile, p.DrawPile, p.DiscardPile} {
 		if c, ok := src.Take(uid); ok {
 			p.ExhaustPile.Add(c)
@@ -368,6 +369,7 @@ func (p *Piles) Exhaust(uid UID) bool {
 
 // DiscardHand 弃掉手牌中未保留的卡牌, Retain 卡牌留在手中, 返回弃牌张数
 func (p *Piles) DiscardHand() int {
+	p = mustPiles(p)
 	kept := p.HandPile.cards[:0]
 	discarded := 0
 	for _, c := range p.HandPile.cards {
@@ -387,6 +389,7 @@ func (p *Piles) DiscardHand() int {
 
 // Reshuffle 把弃牌堆全部洗入抽牌堆, 返回移动张数
 func (p *Piles) Reshuffle() int {
+	p = mustPiles(p)
 	n := p.DiscardPile.MoveAllTo(p.DrawPile)
 	if n > 0 {
 		p.DrawPile.Shuffle(p.random)
@@ -396,6 +399,7 @@ func (p *Piles) Reshuffle() int {
 
 // Move 把卡牌从当前战斗牌堆移到目标区域
 func (p *Piles) Move(uid UID, to Zone) bool {
+	p = mustPiles(p)
 	dst, ok := p.Pile(to)
 	if !ok {
 		return false
@@ -410,10 +414,10 @@ func (p *Piles) Move(uid UID, to Zone) bool {
 }
 
 // AddToDraw 把新生成的卡牌放入抽牌堆顶
-func (p *Piles) AddToDraw(c *Card) { p.DrawPile.Add(c) }
+func (p *Piles) AddToDraw(c *Card) { mustPiles(p).DrawPile.Add(c) }
 
 // AddToHand 把新生成的卡牌放入手牌
-func (p *Piles) AddToHand(c *Card) { p.HandPile.Add(c) }
+func (p *Piles) AddToHand(c *Card) { mustPiles(p).HandPile.Add(c) }
 
 func (p *Piles) ensureDraw() {
 	if p.DrawPile.Len() > 0 || p.DiscardPile.Len() == 0 {

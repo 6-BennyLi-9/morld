@@ -252,6 +252,14 @@ type Registry struct {
 	defs map[ID]*Sources
 }
 
+// mustRegistry 校验注册表有效, 空指针属于调用错误, 直接 panic 以免空状态在运行时扩散
+func mustRegistry(r *Registry) *Registry {
+	if r == nil {
+		panic("card: nil Registry")
+	}
+	return r
+}
+
 // NewRegistry 用给定定义创建注册表, ID 重复时返回错误
 func NewRegistry(defs ...*Sources) (*Registry, error) {
 	r := &Registry{defs: make(map[ID]*Sources, len(defs))}
@@ -263,16 +271,20 @@ func NewRegistry(defs ...*Sources) (*Registry, error) {
 	return r, nil
 }
 
-// Register 加入一张定义, 空 ID 或重复 ID 均返回错误
+// Register 加入一张定义, 空指针, 空 ID, 缺名称, 非法类型或重复 ID 均返回错误
 func (r *Registry) Register(def *Sources) error {
-	if r == nil {
-		return fmt.Errorf("card: nil registry")
-	}
+	mustRegistry(r)
 	if def == nil {
 		return fmt.Errorf("card: nil definition")
 	}
 	if def.ID == "" {
 		return fmt.Errorf("card: empty definition id")
+	}
+	if def.Name == "" {
+		return fmt.Errorf("card: empty definition name for %q", def.ID)
+	}
+	if def.Kind == 0 {
+		return fmt.Errorf("card: invalid definition kind for %q", def.ID)
 	}
 	if _, exists := r.defs[def.ID]; exists {
 		return fmt.Errorf("card: duplicate definition %q", def.ID)
@@ -281,20 +293,15 @@ func (r *Registry) Register(def *Sources) error {
 	return nil
 }
 
-// Def 返回指定 ID 的定义
+// Def 返回指定 ID 的定义, 未注册时返回 false
 func (r *Registry) Def(id ID) (*Sources, bool) {
-	if r == nil {
-		return nil, false
-	}
-	def, ok := r.defs[id]
+	def, ok := mustRegistry(r).defs[id]
 	return def, ok
 }
 
 // Cards 返回按 ID 排序的全部定义
 func (r *Registry) Cards() []*Sources {
-	if r == nil {
-		return nil
-	}
+	r = mustRegistry(r)
 	cards := make([]*Sources, 0, len(r.defs))
 	for _, def := range r.defs {
 		cards = append(cards, def)
@@ -305,17 +312,15 @@ func (r *Registry) Cards() []*Sources {
 
 // Len 返回注册表中的定义数量
 func (r *Registry) Len() int {
-	if r == nil {
-		return 0
-	}
-	return len(r.defs)
+	return len(mustRegistry(r).defs)
 }
 
 // LoadFS 从 fsys 的 dir 目录读取所有 JSON 卡牌定义并注册, 目录使用斜杠分隔
 // 每张卡牌一个文件, 与 i18n.LoadFS 的语言包组织方式保持一致
 func (r *Registry) LoadFS(fsys fs.FS, dir string) error {
-	if r == nil {
-		return fmt.Errorf("card: nil registry")
+	mustRegistry(r)
+	if fsys == nil {
+		return fmt.Errorf("card: nil file system")
 	}
 	entries, err := fs.ReadDir(fsys, dir)
 	if err != nil {
