@@ -69,6 +69,12 @@ func New(log *utils.Log) *Game {
 	if err := sounds.LoadFS(archive, "audio/ohno.ogg", "ohno"); err != nil {
 		log.Fatal("load audio: %v", err)
 	}
+	if err := sounds.LoadWAVFS(archive, "audio/draw.wav", "draw"); err != nil {
+		log.Fatal("load draw sound: %v", err)
+	}
+	if err := sounds.LoadWAVFS(archive, "audio/play.wav", "play"); err != nil {
+		log.Fatal("load play sound: %v", err)
+	}
 
 	appTitle, err := title.RandTitle(*locale)
 	if err != nil {

@@ -44,7 +44,9 @@ func TestCardDemoFlow(t *testing.T) {
 	}
 
 	first := demo.Piles.HandPile.Cards()[0]
-	demo.Play(0, bundle)
+	if !demo.Play(0, bundle) {
+		t.Fatal("Play() returned false for a valid hand card")
+	}
 	if demo.Piles.HandPile.Len() != 4 || !demo.Piles.DiscardPile.Contains(first.UID()) {
 		t.Fatal("Play() did not move the first hand card to the discard pile")
 	}
@@ -53,22 +55,30 @@ func TestCardDemoFlow(t *testing.T) {
 		t.Fatalf("action after Play() = %q, want %q", demo.Action, wantAction)
 	}
 
-	demo.Play(99, bundle)
+	if demo.Play(99, bundle) {
+		t.Fatal("Play() returned true for an invalid hand slot")
+	}
 	if demo.Action != bundle.T("card.action.invalid") {
 		t.Fatalf("action after invalid Play() = %q", demo.Action)
 	}
 
-	demo.Draw(bundle)
+	if !demo.Draw(bundle) {
+		t.Fatal("Draw() returned false with cards available")
+	}
 	if demo.Piles.HandPile.Len() != 5 || demo.Piles.DrawPile.Len() != 0 {
 		t.Fatalf("after Draw(): hand %d, draw %d, want 5 and 0", demo.Piles.HandPile.Len(), demo.Piles.DrawPile.Len())
 	}
 
-	demo.EndTurn(bundle)
+	if drawn := demo.EndTurn(bundle); drawn != 5 {
+		t.Fatalf("EndTurn() drew %d cards, want 5", drawn)
+	}
 	if demo.Piles.HandPile.Len() != 5 || demo.Piles.DiscardPile.Len() != 0 || demo.Piles.Total() != 6 {
 		t.Fatalf("after EndTurn(): hand %d, discard %d, total %d", demo.Piles.HandPile.Len(), demo.Piles.DiscardPile.Len(), demo.Piles.Total())
 	}
 
-	demo.Reshuffle(bundle)
+	if moved := demo.Reshuffle(bundle); moved != 0 {
+		t.Fatalf("Reshuffle() moved %d cards, want 0", moved)
+	}
 	if demo.Action != bundle.T("card.action.no_reshuffle") {
 		t.Fatalf("action after empty Reshuffle() = %q", demo.Action)
 	}

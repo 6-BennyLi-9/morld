@@ -39,22 +39,30 @@ func AddDemoEvents(g *game.Game) {
 	for i, key := range slots {
 		index := i
 		addKeyEvent(g, key, func(cur *game.Game) {
-			cur.Cards.Play(index, cur.Locale)
+			if cur.Cards.Play(index, cur.Locale) {
+				cur.Sounds.Play("play")
+			}
 			cur.Log.Info("card demo: play hand slot %d", index+1)
 		})
 	}
 
 	// 按 D 抽一张牌, 按 E 结束回合, 按 R 手动重洗弃牌堆
 	addKeyEvent(g, ebiten.KeyD, func(cur *game.Game) {
-		cur.Cards.Draw(cur.Locale)
+		if cur.Cards.Draw(cur.Locale) {
+			cur.Sounds.Play("draw")
+		}
 		cur.Log.Info("card demo: draw one card")
 	})
 	addKeyEvent(g, ebiten.KeyE, func(cur *game.Game) {
-		cur.Cards.EndTurn(cur.Locale)
+		if drawn := cur.Cards.EndTurn(cur.Locale); drawn > 0 {
+			cur.Sounds.Play("draw")
+		}
 		cur.Log.Info("card demo: end turn")
 	})
 	addKeyEvent(g, ebiten.KeyR, func(cur *game.Game) {
-		cur.Cards.Reshuffle(cur.Locale)
+		if moved := cur.Cards.Reshuffle(cur.Locale); moved > 0 {
+			cur.Sounds.Play("draw")
+		}
 		cur.Log.Info("card demo: reshuffle discard pile")
 	})
 }

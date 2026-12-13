@@ -59,44 +59,48 @@ func NewCardDemo(archive fs.FS, locale *i18n.Bundle) (*CardDemo, error) {
 	return d, nil
 }
 
-// Draw 从抽牌堆抽取一张牌, 抽牌堆空时由牌堆自动重洗弃牌堆
-func (d *CardDemo) Draw(locale *i18n.Bundle) {
+// Draw 从抽牌堆抽取一张牌, 抽牌堆空时由牌堆自动重洗弃牌堆, 返回是否抽到牌
+func (d *CardDemo) Draw(locale *i18n.Bundle) bool {
 	if len(d.Piles.Draw(1)) > 0 {
 		d.Action = locale.T("card.action.draw", 1)
-		return
+		return true
 	}
 	d.Action = locale.T("card.action.no_cards")
+	return false
 }
 
-// Play 打出手中第 index 张牌, 索引从零开始
-func (d *CardDemo) Play(index int, locale *i18n.Bundle) {
+// Play 打出手中第 index 张牌, 索引从零开始, 返回是否成功出牌
+func (d *CardDemo) Play(index int, locale *i18n.Bundle) bool {
 	hand := d.Piles.HandPile.Cards()
 	if index < 0 || index >= len(hand) {
 		d.Action = locale.T("card.action.invalid")
-		return
+		return false
 	}
 	c := hand[index]
 	zone, ok := d.Piles.Play(c.UID())
 	if !ok {
 		d.Action = locale.T("card.action.invalid")
-		return
+		return false
 	}
 	d.Action = locale.T("card.action.play", c.Name(locale), locale.T("card.zone."+zone.String()))
+	return true
 }
 
-// EndTurn 弃掉未保留的手牌并重新抽满手牌
-func (d *CardDemo) EndTurn(locale *i18n.Bundle) {
+// EndTurn 弃掉未保留的手牌并重新抽满手牌, 返回本次抽到的张数
+func (d *CardDemo) EndTurn(locale *i18n.Bundle) int {
 	discarded := d.Piles.DiscardHand()
 	drawn := len(d.Piles.Draw(demoHandSize))
 	d.Action = locale.T("card.action.end_turn", discarded, drawn)
+	return drawn
 }
 
-// Reshuffle 手动把弃牌堆洗回抽牌堆
-func (d *CardDemo) Reshuffle(locale *i18n.Bundle) {
+// Reshuffle 手动把弃牌堆洗回抽牌堆, 返回洗回的张数
+func (d *CardDemo) Reshuffle(locale *i18n.Bundle) int {
 	n := d.Piles.Reshuffle()
 	if n == 0 {
 		d.Action = locale.T("card.action.no_reshuffle")
-		return
+		return 0
 	}
 	d.Action = locale.T("card.action.reshuffle", n)
+	return n
 }
