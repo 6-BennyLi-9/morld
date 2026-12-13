@@ -104,7 +104,7 @@ func TestFeatureField(t *testing.T) {
 	if def.Features.Len() != 1 || def.Features.Items()[0].Name != feature.Name {
 		t.Fatalf("Features = %+v", def.Features.Items())
 	}
-	empty := &card.Sources{ID: "empty"}
+	empty := &card.Sources{}
 	if empty.Features != nil || empty.Features.Len() != 0 || empty.Features.Items() != nil {
 		t.Fatal("empty Features should be nil")
 	}
