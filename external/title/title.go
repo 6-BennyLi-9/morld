@@ -12,7 +12,7 @@ func RandTitle(bundle i18n.Bundle) (string, error) {
 	if err != nil {
 		return "ERR", err
 	} else {
-		rng := rng.NewRandomInt(1, int32(x)+1)
+		rng := rng.NewRangedRandomInt(1, int32(x)+1)
 
 		return bundle.T("app.title." + strconv.FormatInt(int64(rng.GenerateNxt()), 10)), nil
 	}

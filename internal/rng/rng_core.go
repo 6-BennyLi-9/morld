@@ -25,20 +25,20 @@ type RangedRandomInt32 struct {
 
 var _ RandomGenerator[int32] = (*RangedRandomInt32)(nil)
 
-// NewRandomInt 创建一个使用随机种子的 RandomInt
-func NewRandomInt(min, max int32) *RangedRandomInt32 {
+// NewRangedRandomInt 创建一个使用随机种子的 RandomInt
+func NewRangedRandomInt(min, max int32) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
-	return newRandomInt(min, max, source)
+	return newRangedRandomInt(min, max, source)
 }
 
-// NewRandomIntWithSeed 创建一个使用固定种子的 RandomInt
+// NewRangedRandomIntWithSeed 创建一个使用固定种子的 RandomInt
 // 相同种子与区间会产生相同的随机序列
-func NewRandomIntWithSeed(min, max int32, seed uint64) *RangedRandomInt32 {
+func NewRangedRandomIntWithSeed(min, max int32, seed uint64) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
-	return newRandomInt(min, max, source)
+	return newRangedRandomInt(min, max, source)
 }
 
-func newRandomInt(min, max int32, source *rand.Rand) *RangedRandomInt32 {
+func newRangedRandomInt(min, max int32, source *rand.Rand) *RangedRandomInt32 {
 	if max <= min {
 		log.Fatal(fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max))
 	}
@@ -102,7 +102,7 @@ func (r *RandomFloat64) GenerateNxt() float64 {
 }
 
 func (r *RandomFloat64) SetSeed(seed uint64) {
-	r.random = *NewRandomIntWithSeed(0, 1024, seed)
+	r.random = *NewRangedRandomIntWithSeed(0, 1024, seed)
 }
 
 func NewRandomFloat64() *RandomFloat64 {
@@ -117,6 +117,6 @@ func NewRandomFloat64WithSeed(seed uint64) *RandomFloat64 {
 
 func newRandomFloat64(source *rand.Rand) *RandomFloat64 {
 	return &RandomFloat64{
-		random: *newRandomInt(0, 1024, source),
+		random: *newRangedRandomInt(0, 1024, source),
 	}
 }
