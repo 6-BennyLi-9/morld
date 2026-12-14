@@ -8,7 +8,7 @@ import (
 // AddDemoEvents 组装测试 demo 使用的输入事件
 func AddDemoEvents(g *game.Game) {
 	// 按 L 切换语言
-	g.Hub.Add(game.NewEvent(
+	g.MainHub.Add(game.NewEvent(
 		game.NewKeySensor(ebiten.KeyL),
 		func(cur *game.Game) game.EventResult {
 			lang := cur.Locale.NextLanguage()
@@ -19,7 +19,7 @@ func AddDemoEvents(g *game.Game) {
 	))
 
 	// 按空格或鼠标左键播放音效
-	g.Hub.Add(game.NewEvent(
+	g.MainHub.Add(game.NewEvent(
 		game.NewKeySensor(ebiten.KeySpace).Or(game.NewMouseSensor(ebiten.MouseButtonLeft)),
 		func(cur *game.Game) game.EventResult {
 			cur.Sounds.Play("ohno")
