@@ -1,6 +1,6 @@
 package game
 
-type EventResult uint32
+type EventResult uint8
 
 const (
 	Ok = EventResult(iota)
@@ -11,6 +11,8 @@ const (
 type Runner[T any] func(t T) EventResult
 type Sensor func(g *Game) bool
 
+// 描述可以调用 Activate 生成 EventResult 的接口
+// 没有按照约定以 -er 结尾, 因为我没有想到什么好词
 type Event interface {
 	Activate(g *Game) EventResult
 }
