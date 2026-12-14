@@ -39,3 +39,5 @@ func (h *Hub) Activate(g *Game) {
 func (h *Hub) Len() int {
 	return len(h.events)
 }
+
+type HubLibrary map[string]*Hub

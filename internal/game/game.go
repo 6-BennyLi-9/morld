@@ -26,13 +26,13 @@ const (
 
 // Game 实现了 ebiten.Game 接口
 type Game struct {
-	Log       *utils.Log
-	Sounds    *audio.Sounds
-	Locale    *i18n.Bundle
-	bodyFace  text.Face
-	titleFace text.Face
-	AppTitle  string
-	MainHub   *Hub
+	Log            *utils.Log
+	Sounds         *audio.Sounds
+	Locale         *i18n.Bundle
+	bodyFace       text.Face
+	titleFace      text.Face
+	AppTitle       string
+	MainHubLibrary HubLibrary
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -62,14 +62,17 @@ func New(log *utils.Log) *Game {
 		log.Fatal("generating title: %v", err)
 	}
 
+	hub_library := make(HubLibrary)
+	hub_library["main"] = &Hub{}
+
 	g := &Game{
-		Log:       log,
-		Sounds:    &sounds,
-		Locale:    locale,
-		bodyFace:  fonts.Load(17),
-		titleFace: fonts.Load(28),
-		AppTitle:  appTitle,
-		MainHub:   &Hub{},
+		Log:            log,
+		Sounds:         &sounds,
+		Locale:         locale,
+		bodyFace:       fonts.Load(17),
+		titleFace:      fonts.Load(28),
+		AppTitle:       appTitle,
+		MainHubLibrary: hub_library,
 	}
 	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
@@ -78,7 +81,7 @@ func New(log *utils.Log) *Game {
 // Update 推进一个逻辑帧
 // 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	g.MainHub.Activate(g)
+	g.MainHubLibrary["main"].Activate(g)
 	return nil
 }
 
