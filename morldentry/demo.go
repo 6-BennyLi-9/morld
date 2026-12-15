@@ -1,7 +1,7 @@
 package content
 
 import (
-	"github.com/6-BennyLi-9/morld/internal/game"
+	"github.com/6-BennyLi-9/morld/src/morld"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

@@ -3,7 +3,7 @@ package test
 import (
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/internal/rng"
+	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
 // 验证 GenerateNxt 生成的值始终落在 [Min(), Max()) 区间内

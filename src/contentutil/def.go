@@ -3,7 +3,7 @@ package content
 import (
 	"fmt"
 
-	"github.com/6-BennyLi-9/morld/internal/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 )
 
 type ContentDef struct {

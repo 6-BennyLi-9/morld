@@ -4,10 +4,9 @@ import (
 	"image/color"
 
 	"github.com/6-BennyLi-9/morld/assets"
-	"github.com/6-BennyLi-9/morld/external/title"
-	"github.com/6-BennyLi-9/morld/internal/audio"
-	"github.com/6-BennyLi-9/morld/internal/fonts"
-	"github.com/6-BennyLi-9/morld/internal/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/audio"
+	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
+	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -57,7 +56,7 @@ func New(log *utils.Log) *Game {
 		log.Fatal("load locale: %v", err)
 	}
 
-	appTitle, err := title.RandTitle(*locale)
+	appTitle, err := RandTitle(*locale)
 	if err != nil {
 		log.Fatal("generating title: %v", err)
 	}

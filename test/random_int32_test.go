@@ -3,7 +3,7 @@ package test
 import (
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/internal/rng"
+	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
 // 验证 GenerateNxt 的采样能覆盖正负两侧及完整 int32 的高低位, 不受区间参数限制
