@@ -3,6 +3,7 @@ package morld
 import (
 	"image/color"
 
+	"github.com/6-BennyLi-9/morld/actions"
 	"github.com/6-BennyLi-9/morld/assets"
 	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
@@ -31,7 +32,7 @@ type Game struct {
 	bodyFace       text.Face
 	titleFace      text.Face
 	AppTitle       string
-	MainHubLibrary HubLibrary
+	MainHubLibrary actions.HubLibrary
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -61,8 +62,8 @@ func New(log *utils.Log) *Game {
 		log.Fatal("generating title: %v", err)
 	}
 
-	hub_library := make(HubLibrary)
-	hub_library["main"] = &Hub{}
+	hub_library := make(actions.HubLibrary)
+	hub_library["main"] = &actions.Hub{}
 
 	g := &Game{
 		Log:            log,
@@ -80,7 +81,7 @@ func New(log *utils.Log) *Game {
 // Update 推进一个逻辑帧
 // 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	g.MainHubLibrary["main"].Activate(g)
+	g.MainHubLibrary["main"].Activate()
 	return nil
 }
 
