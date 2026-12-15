@@ -16,15 +16,15 @@ type Hub struct {
 	subs []Runner
 }
 
+// Activate 激活所有 Runner, 丢弃返回 ResponseClose 的 Runner
 func (h *Hub) Activate() {
-	kept := make([]Runner, 1)
-
+	kept := h.subs[:0]
 	for _, piece := range h.subs {
 		if piece() == ResponseOk {
 			kept = append(kept, piece)
 		}
 	}
-
+	clear(h.subs[len(kept):])
 	h.subs = kept
 }
 
