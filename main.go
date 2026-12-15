@@ -13,10 +13,10 @@ func main() {
 		utils.AssertOk(log.Close())
 	}()
 
-	g := game.New(log)
-	content.AddDemoEvents(g)
+	g := morld.New(log)
+	morldentry.AddDemoEvents(g)
 
-	ebiten.SetWindowSize(game.ScreenWidth, game.ScreenHeight)
+	ebiten.SetWindowSize(morld.ScreenWidth, morld.ScreenHeight)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle(g.AppTitle)
 

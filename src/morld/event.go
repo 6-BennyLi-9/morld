@@ -1,4 +1,4 @@
-package game
+package morld
 
 type EventResult uint8
 

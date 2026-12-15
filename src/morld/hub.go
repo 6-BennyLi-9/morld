@@ -1,4 +1,4 @@
-package game
+package morld
 
 // Hub 管理一组事件, 在每帧激活并移除要求关闭的事件
 type Hub struct {

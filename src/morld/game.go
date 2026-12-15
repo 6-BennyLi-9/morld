@@ -1,4 +1,4 @@
-package game
+package morld
 
 import (
 	"image/color"

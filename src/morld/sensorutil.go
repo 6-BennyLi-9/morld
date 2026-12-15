@@ -1,4 +1,4 @@
-package game
+package morld
 
 import (
 	"github.com/hajimehoshi/ebiten/v2"
