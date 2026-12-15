@@ -3,7 +3,7 @@ package main
 import (
 	"github.com/6-BennyLi-9/morld/external/content"
 	"github.com/6-BennyLi-9/morld/internal/game"
-	"github.com/6-BennyLi-9/morld/internal/utils"
+	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 

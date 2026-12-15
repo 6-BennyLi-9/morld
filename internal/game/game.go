@@ -8,7 +8,7 @@ import (
 	"github.com/6-BennyLi-9/morld/internal/audio"
 	"github.com/6-BennyLi-9/morld/internal/fonts"
 	"github.com/6-BennyLi-9/morld/internal/i18n"
-	"github.com/6-BennyLi-9/morld/internal/utils"
+	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
