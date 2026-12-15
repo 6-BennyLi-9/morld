@@ -27,7 +27,7 @@ func (h *Hub) Remove(e Event) {
 func (h *Hub) Activate(g *Game) {
 	kept := h.events[:0]
 	for _, e := range h.events {
-		if e.Activate(g) != Close {
+		if e.Activate(g) != ResponseClose {
 			kept = append(kept, e)
 		}
 	}

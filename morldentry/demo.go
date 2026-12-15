@@ -15,7 +15,7 @@ func AddDemoEvents(g *game.Game) {
 		func(cur *game.Game) game.EventResult {
 			lang := cur.Locale.NextLanguage()
 			cur.Log.Info("language switched to %s", lang)
-			return game.Ok
+			return game.ResponseOk
 		},
 		g,
 	))
@@ -25,7 +25,7 @@ func AddDemoEvents(g *game.Game) {
 		game.NewKeySensor(ebiten.KeySpace).Or(game.NewMouseSensor(ebiten.MouseButtonLeft)),
 		func(cur *game.Game) game.EventResult {
 			cur.Sounds.Play("ohno")
-			return game.Ok
+			return game.ResponseOk
 		},
 		g,
 	))

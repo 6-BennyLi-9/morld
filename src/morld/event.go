@@ -1,11 +1,11 @@
 package morld
 
-type EventResult uint8
+type EventResult bool
 
 const (
-	Ok = EventResult(iota)
+	ResponseOk = EventResult(true)
 	// 要求关闭当前 Event
-	Close
+	ResponseClose = EventResult(false)
 )
 
 type Runner[T any] func(t T) EventResult
@@ -35,5 +35,5 @@ func (e *MonoEvent[T]) Activate(g *Game) EventResult {
 	if e.sensor(g) {
 		return e.runner(e.arg)
 	}
-	return Ok
+	return ResponseOk
 }
