@@ -1,4 +1,4 @@
-package audio
+package morldaudio
 
 import (
 	"encoding/binary"

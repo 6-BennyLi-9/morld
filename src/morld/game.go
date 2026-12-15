@@ -4,9 +4,9 @@ import (
 	"image/color"
 
 	"github.com/6-BennyLi-9/morld/assets"
-	"github.com/6-BennyLi-9/morld/src/contentutil/audio"
 	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/morldaudio"
 	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -26,7 +26,7 @@ const (
 // Game 实现了 ebiten.Game 接口
 type Game struct {
 	Log            *utils.Log
-	Sounds         *audio.Sounds
+	Sounds         *morldaudio.Sounds
 	Locale         *i18n.Bundle
 	bodyFace       text.Face
 	titleFace      text.Face
@@ -46,7 +46,7 @@ func New(log *utils.Log) *Game {
 	}()
 	log.Info("asset archive: %s", archivePath)
 
-	sounds := make(audio.Sounds)
+	sounds := make(morldaudio.Sounds)
 	if err := sounds.LoadFS(archive, "audio/ohno.ogg", "ohno"); err != nil {
 		log.Fatal("load audio: %v", err)
 	}
