@@ -21,6 +21,6 @@ func main() {
 	ebiten.SetWindowTitle(g.AppTitle)
 
 	log.Info("game started")
+	defer log.Info("game exited")
 	log.AssertOk(ebiten.RunGame(g))
-	log.Info("game exited")
 }

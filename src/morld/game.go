@@ -29,8 +29,7 @@ type Game struct {
 	Log            *utils.Log
 	Sounds         *morldaudio.Sounds
 	Locale         *i18n.Bundle
-	bodyFace       text.Face
-	titleFace      text.Face
+	Faces          fonts.Faces
 	AppTitle       string
 	MainHubLibrary actions.HubLibrary
 }
@@ -65,12 +64,15 @@ func New(log *utils.Log) *Game {
 	hub_library := make(actions.HubLibrary)
 	hub_library["main"] = &actions.Hub{}
 
+	faces := make(fonts.Faces)
+	faces["body"] = fonts.Load(17)
+	faces["title"] = fonts.Load(28)
+
 	g := &Game{
 		Log:            log,
 		Sounds:         &sounds,
 		Locale:         locale,
-		bodyFace:       fonts.Load(17),
-		titleFace:      fonts.Load(28),
+		Faces:          faces,
 		AppTitle:       appTitle,
 		MainHubLibrary: hub_library,
 	}
@@ -93,18 +95,21 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	muted := color.RGBA{R: 0x8b, G: 0x98, B: 0xaa, A: 0xff}
 	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
 
+	face_title := g.Faces["title"]
+	face_body := g.Faces["body"]
+
 	t := g.Locale.T
-	g.drawText(screen, g.AppTitle, textLeft, textTop, g.titleFace, accent)
+	g.drawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
 
 	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
-	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
-	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, g.bodyFace, normal)
-	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, g.bodyFace, muted)
+	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, face_title, normal)
+	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, face_body, normal)
+	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, face_body, muted)
 
-	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, g.bodyFace, normal)
-	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, g.bodyFace, accent)
+	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, face_body, normal)
+	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, face_body, accent)
 
-	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, g.bodyFace, muted)
+	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, face_body, muted)
 }
 
 // drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
