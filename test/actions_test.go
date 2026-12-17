@@ -164,3 +164,47 @@ func TestHubActivateEmpty(t *testing.T) {
 	var hub actions.Hub
 	hub.Activate()
 }
+
+// 验证传感器的取反与复合布尔逻辑
+func TestSensorLogicDerived(t *testing.T) {
+	yes := actions.Sensor(func() bool { return true })
+	no := actions.Sensor(func() bool { return false })
+
+	cases := []struct {
+		name string
+		got  bool
+		want bool
+	}{
+		{"not yes", yes.Not()(), false},
+		{"not no", no.Not()(), true},
+		{"not not yes", yes.Not().Not()(), true},
+		{"yes xor yes", yes.Xor(yes)(), false},
+		{"yes xor no", yes.Xor(no)(), true},
+		{"no xor yes", no.Xor(yes)(), true},
+		{"no xor no", no.Xor(no)(), false},
+		{"yes xnor yes", yes.Xnor(yes)(), true},
+		{"yes xnor no", yes.Xnor(no)(), false},
+		{"no xnor yes", no.Xnor(yes)(), false},
+		{"no xnor no", no.Xnor(no)(), true},
+		{"yes nand yes", yes.Nand(yes)(), false},
+		{"yes nand no", yes.Nand(no)(), true},
+		{"no nand yes", no.Nand(yes)(), true},
+		{"no nand no", no.Nand(no)(), true},
+		{"yes nor yes", yes.Nor(yes)(), false},
+		{"yes nor no", yes.Nor(no)(), false},
+		{"no nor yes", no.Nor(yes)(), false},
+		{"no nor no", no.Nor(no)(), true},
+		{"yes implies yes", yes.Implies(yes)(), true},
+		{"yes implies no", yes.Implies(no)(), false},
+		{"no implies yes", no.Implies(yes)(), true},
+		{"no implies no", no.Implies(no)(), true},
+		{"chain and not", yes.And(no.Not())(), true},
+		{"chain or double not", no.Or(yes.Not().Not())(), true},
+		{"chain nand or", yes.Nand(no.Or(no))(), true},
+	}
+	for _, c := range cases {
+		if c.got != c.want {
+			t.Errorf("%s = %t, want %t", c.name, c.got, c.want)
+		}
+	}
+}
