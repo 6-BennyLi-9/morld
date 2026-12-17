@@ -7,8 +7,8 @@ import (
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/assets"
-	"github.com/6-BennyLi-9/morld/internal/audio"
-	"github.com/6-BennyLi-9/morld/internal/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/morldaudio"
 )
 
 // 验证外部资源包可从 fs.FS 中独立读取
@@ -24,7 +24,7 @@ func TestExternalAssets(t *testing.T) {
 	}
 	defer archive.Close()
 
-	if _, err := audio.LoadFS(archive, "audio/ohno.ogg"); err != nil {
+	if _, err := morldaudio.LoadFS(archive, "audio/ohno.ogg"); err != nil {
 		t.Fatalf("load archived audio: %v", err)
 	}
 

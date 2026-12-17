@@ -91,7 +91,7 @@ func parseArchive(f *os.File, p string) (*Archive, error) {
 		if err != nil {
 			return nil, fmt.Errorf("asset archive %q entry %d: read size: %w", p, i, err)
 		}
-		if offset < pakHeader || size < 0 || offset > uint64(a.size) || size > uint64(a.size)-offset {
+		if offset < pakHeader || offset > uint64(a.size) || size > uint64(a.size)-offset {
 			return nil, fmt.Errorf("asset archive %q entry %q: out of range", p, name)
 		}
 		if _, exists := a.entries[name]; exists {

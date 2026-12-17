@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/internal/rng"
+	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
 // 验证相同种子与区间会产生相同的随机序列

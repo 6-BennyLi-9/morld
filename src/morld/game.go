@@ -1,14 +1,14 @@
-package game
+package morld
 
 import (
 	"image/color"
 
+	"github.com/6-BennyLi-9/morld/actions"
 	"github.com/6-BennyLi-9/morld/assets"
-	"github.com/6-BennyLi-9/morld/external/title"
-	"github.com/6-BennyLi-9/morld/internal/audio"
-	"github.com/6-BennyLi-9/morld/internal/fonts"
-	"github.com/6-BennyLi-9/morld/internal/i18n"
-	"github.com/6-BennyLi-9/morld/internal/utils"
+	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
+	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/morldaudio"
+	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -26,13 +26,12 @@ const (
 
 // Game 实现了 ebiten.Game 接口
 type Game struct {
-	Log       *utils.Log
-	Sounds    *audio.Sounds
-	Locale    *i18n.Bundle
-	bodyFace  text.Face
-	titleFace text.Face
-	AppTitle  string
-	Hub       *EventHub
+	Log            *utils.Log
+	Sounds         *morldaudio.Sounds
+	Locale         *i18n.Bundle
+	Faces          fonts.Faces
+	AppTitle       string
+	MainHubLibrary actions.HubLibrary
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -47,7 +46,7 @@ func New(log *utils.Log) *Game {
 	}()
 	log.Info("asset archive: %s", archivePath)
 
-	sounds := make(audio.Sounds)
+	sounds := make(morldaudio.Sounds)
 	if err := sounds.LoadFS(archive, "audio/ohno.ogg", "ohno"); err != nil {
 		log.Fatal("load audio: %v", err)
 	}
@@ -57,19 +56,25 @@ func New(log *utils.Log) *Game {
 		log.Fatal("load locale: %v", err)
 	}
 
-	appTitle, err := title.RandTitle(*locale)
+	appTitle, err := RandTitle(*locale)
 	if err != nil {
 		log.Fatal("generating title: %v", err)
 	}
 
+	hub_library := make(actions.HubLibrary)
+	hub_library["main"] = &actions.Hub{}
+
+	faces := make(fonts.Faces)
+	faces["body"] = fonts.Load(17)
+	faces["title"] = fonts.Load(28)
+
 	g := &Game{
-		Log:       log,
-		Sounds:    &sounds,
-		Locale:    locale,
-		bodyFace:  fonts.Load(17),
-		titleFace: fonts.Load(28),
-		AppTitle:  appTitle,
-		Hub:       &EventHub{},
+		Log:            log,
+		Sounds:         &sounds,
+		Locale:         locale,
+		Faces:          faces,
+		AppTitle:       appTitle,
+		MainHubLibrary: hub_library,
 	}
 	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
@@ -78,7 +83,7 @@ func New(log *utils.Log) *Game {
 // Update 推进一个逻辑帧
 // 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	g.Hub.Activate(g)
+	g.MainHubLibrary["main"].Activate()
 	return nil
 }
 
@@ -90,18 +95,21 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	muted := color.RGBA{R: 0x8b, G: 0x98, B: 0xaa, A: 0xff}
 	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
 
+	face_title := g.Faces["title"]
+	face_body := g.Faces["body"]
+
 	t := g.Locale.T
-	g.drawText(screen, g.AppTitle, textLeft, textTop, g.titleFace, accent)
+	g.drawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
 
 	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
-	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, g.titleFace, normal)
-	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, g.bodyFace, normal)
-	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, g.bodyFace, muted)
+	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, face_title, normal)
+	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, face_body, normal)
+	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, face_body, muted)
 
-	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, g.bodyFace, normal)
-	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, g.bodyFace, accent)
+	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, face_body, normal)
+	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, face_body, accent)
 
-	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, g.bodyFace, muted)
+	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, face_body, muted)
 }
 
 // drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体

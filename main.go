@@ -1,9 +1,9 @@
 package main
 
 import (
-	"github.com/6-BennyLi-9/morld/external/content"
-	"github.com/6-BennyLi-9/morld/internal/game"
-	"github.com/6-BennyLi-9/morld/internal/utils"
+	"github.com/6-BennyLi-9/morld/morldentry"
+	"github.com/6-BennyLi-9/morld/src/morld"
+	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
@@ -13,14 +13,14 @@ func main() {
 		utils.AssertOk(log.Close())
 	}()
 
-	g := game.New(log)
-	content.AddDemoEvents(g)
+	g := morld.New(log)
+	morldentry.AddDemoEvents(g)
 
-	ebiten.SetWindowSize(game.ScreenWidth, game.ScreenHeight)
+	ebiten.SetWindowSize(morld.ScreenWidth, morld.ScreenHeight)
 	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle(g.AppTitle)
 
 	log.Info("game started")
+	defer log.Info("game exited")
 	log.AssertOk(ebiten.RunGame(g))
-	log.Info("game exited")
 }
