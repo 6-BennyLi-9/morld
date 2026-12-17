@@ -1,5 +1,6 @@
 package actions
 
+// 为真时表示事件结束, 因此或运算会表示: 若满足任意条件则停止事件
 type ActionResult bool
 
 const (
@@ -7,6 +8,13 @@ const (
 	// 要求关闭当前 Action
 	ResponseClose = ActionResult(false)
 )
+
+func ResponseCloseIf(logic bool) ActionResult {
+	return ActionResult(logic)
+}
+func (res ActionResult) OtherwiseCloseIf(logic bool) ActionResult {
+	return ActionResult(bool(res) || logic)
+}
 
 type Runner func() ActionResult
 type Sensor func() bool
