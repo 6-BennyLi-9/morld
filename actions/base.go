@@ -33,3 +33,7 @@ func (h *Hub) Load(sub Runner) {
 }
 
 type HubLibrary map[string]*Hub
+
+func (h *HubLibrary) Init(sub string) {
+	(*h)[sub] = &Hub{}
+}

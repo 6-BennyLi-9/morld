@@ -62,7 +62,8 @@ func New(log *utils.Log) *Game {
 	}
 
 	hub_library := make(actions.HubLibrary)
-	hub_library["main"] = &actions.Hub{}
+	hub_library.Init("main")
+	hub_library.Init("display")
 
 	faces := make(fonts.Faces)
 	faces["body"] = fonts.Load(17)
@@ -99,21 +100,21 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	face_body := g.Faces["body"]
 
 	t := g.Locale.T
-	g.drawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
+	g.DrawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
 
 	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
-	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, face_title, normal)
-	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, face_body, normal)
-	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, face_body, muted)
+	g.DrawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, face_title, normal)
+	g.DrawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, face_body, normal)
+	g.DrawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, face_body, muted)
 
-	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, face_body, normal)
-	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, face_body, accent)
+	g.DrawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, face_body, normal)
+	g.DrawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, face_body, accent)
 
-	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, face_body, muted)
+	g.DrawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, face_body, muted)
 }
 
-// drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
-func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
+// DrawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
+func (g *Game) DrawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
 	if face == nil {
 		ebitenutil.DebugPrintAt(screen, str, int(x), int(y))
 		return
