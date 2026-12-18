@@ -96,6 +96,7 @@ func NewSequence(fn ...Runner) Runner {
 	}
 }
 
+// 将传感器和执行器绑定在一起, 当且仅当传感器触发时运行
 func NewConnected(s Sensor, r Runner) Runner {
 	return func() ActionResult {
 		if s() {
@@ -103,6 +104,11 @@ func NewConnected(s Sensor, r Runner) Runner {
 		}
 		return ResponseOk
 	}
+}
+
+// 使用 [NewConnected] 和 [NewInstance] 绑定实现
+func NewConnectedInstance(s Sensor, r func()) Runner {
+	return NewConnected(s, NewInstance(r))
 }
 
 // 用于管理多重的并发 Runner

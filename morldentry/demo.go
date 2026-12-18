@@ -20,21 +20,19 @@ func AddDemoEvents(g *morld.Game) {
 	main := g.MainHubLibrary["main"]
 
 	// 按 L 切换语言
-	main.Load(actions.NewConnected(
+	main.Load(actions.NewConnectedInstance(
 		morld.NewKeySensor(ebiten.KeyL),
-		func() actions.ActionResult {
+		func() {
 			lang := g.Locale.NextLanguage()
 			g.Log.Info("language switched to %s", lang)
-			return actions.ResponseOk
 		},
 	))
 
 	// 按空格或鼠标左键播放音效
-	main.Load(actions.NewConnected(
+	main.Load(actions.NewConnectedInstance(
 		morld.NewKeySensor(ebiten.KeySpace).Or(morld.NewMouseSensor(ebiten.MouseButtonLeft)),
-		func() actions.ActionResult {
+		func() {
 			g.Sounds.Play("ohno")
-			return actions.ResponseOk
 		},
 	))
 
