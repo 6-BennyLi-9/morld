@@ -16,7 +16,6 @@ func (res ActionResult) OtherwiseCloseIf(logic bool) ActionResult {
 	return ActionResult(bool(res) || logic)
 }
 
-type Runner func() ActionResult
 type Sensor func() bool
 
 func (one Sensor) Or(another Sensor) Sensor {
@@ -66,6 +65,43 @@ func (one Sensor) Nor(another Sensor) Sensor {
 func (one Sensor) Implies(another Sensor) Sensor {
 	return func() bool {
 		return !one() || another()
+	}
+}
+
+type Runner func() ActionResult
+
+func NewInstance(fn func()) Runner {
+	return func() ActionResult {
+		fn()
+		return ResponseClose
+	}
+}
+func NewEndless(fn func()) Runner {
+	return func() ActionResult {
+		fn()
+		return ResponseOk
+	}
+}
+
+func NewSequence(fn ...Runner) Runner {
+	return func() ActionResult {
+		if len(fn) == 0 {
+			return ResponseClose
+		} else {
+			if fn[0]() == ResponseClose {
+				fn = fn[1:]
+			}
+			return ResponseOk
+		}
+	}
+}
+
+func NewConnected(s Sensor, r Runner) Runner {
+	return func() ActionResult {
+		if s() {
+			return r()
+		}
+		return ResponseOk
 	}
 }
 
