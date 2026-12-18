@@ -17,7 +17,7 @@ const (
 
 // AddDemoEvents 组装测试 demo 使用的输入事件
 func AddDemoEvents(g *morld.Game) {
-	main := g.MainHubLibrary["main"]
+	main := g.Events["main"]
 
 	// 按 L 切换语言
 	main.Load(actions.NewConnectedInstance(
@@ -44,7 +44,7 @@ func AddDemoEvents(g *morld.Game) {
 	face_body := g.Faces["body"]
 
 	t := g.Locale.T
-	display := g.MainDisplayers
+	display := g.Renderers
 	display.Load(utils.DebugDisply(func(screen *ebiten.Image) {
 		g.DrawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
 	}))

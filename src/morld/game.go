@@ -23,13 +23,13 @@ const (
 
 // Game 实现了 ebiten.Game 接口
 type Game struct {
-	Log            *utils.Log
-	Sounds         *morldaudio.Sounds
-	Locale         *i18n.Bundle
-	Faces          fonts.Faces
-	AppTitle       string
-	MainHubLibrary actions.HubLibrary
-	MainDisplayers *utils.Displayers
+	Log       *utils.Log
+	Sounds    *morldaudio.Sounds
+	Locale    *i18n.Bundle
+	Faces     fonts.Faces
+	AppTitle  string
+	Events    actions.HubLibrary
+	Renderers *utils.Displayers
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -59,22 +59,22 @@ func New(log *utils.Log) *Game {
 		log.Fatal("generating title: %v", err)
 	}
 
-	hub_library := make(actions.HubLibrary)
-	hub_library.Init("main")
-	hub_library.Init("display")
+	events := make(actions.HubLibrary)
+	events.Init("main")
+	events.Init("display")
 
 	faces := make(fonts.Faces)
 	faces["body"] = fonts.Load(17)
 	faces["title"] = fonts.Load(28)
 
 	g := &Game{
-		Log:            log,
-		Sounds:         &sounds,
-		Locale:         locale,
-		Faces:          faces,
-		AppTitle:       appTitle,
-		MainHubLibrary: hub_library,
-		MainDisplayers: &utils.Displayers{},
+		Log:       log,
+		Sounds:    &sounds,
+		Locale:    locale,
+		Faces:     faces,
+		AppTitle:  appTitle,
+		Events:    events,
+		Renderers: &utils.Displayers{},
 	}
 	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
@@ -83,14 +83,14 @@ func New(log *utils.Log) *Game {
 // Update 推进一个逻辑帧
 // 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	g.MainHubLibrary["main"].Activate()
+	g.Events["main"].Activate()
 	return nil
 }
 
 // Draw 渲染一帧, 并在初始屏幕显示本地化测试内容
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{R: 0x11, G: 0x14, B: 0x1b, A: 0xff})
-	g.MainDisplayers.Activate(screen)
+	g.Renderers.Activate(screen)
 }
 
 // DrawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体

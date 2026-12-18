@@ -27,7 +27,7 @@ func TestGameUpdateActivatesHub(t *testing.T) {
 	called := 0
 	hub.Load(actions.NewInstance(func() { called++ }))
 	g := &morld.Game{
-		MainHubLibrary: actions.HubLibrary{"main": hub},
+		Events: actions.HubLibrary{"main": hub},
 	}
 
 	if err := g.Update(); err != nil {
@@ -47,22 +47,22 @@ func TestGameUpdateActivatesHub(t *testing.T) {
 // 验证通过别名注册的 Displayer 会挂载到 Game 并在渲染时执行
 func TestGameDisplayersViaAlias(t *testing.T) {
 	g := &morld.Game{
-		MainDisplayers: &utils.Displayers{},
+		Renderers: &utils.Displayers{},
 	}
 
 	called := 0
-	display := g.MainDisplayers
+	display := g.Renderers
 	display.Load(func(screen *ebiten.Image) actions.ActionResult {
 		called++
 		return actions.ResponseOk
 	})
 
-	g.MainDisplayers.Activate(nil)
+	g.Renderers.Activate(nil)
 	if called != 1 {
 		t.Fatalf("displayer called %d times, want 1", called)
 	}
 
-	g.MainDisplayers.Activate(nil)
+	g.Renderers.Activate(nil)
 	if called != 2 {
 		t.Errorf("persistent displayer called %d times after second Activate, want 2", called)
 	}
