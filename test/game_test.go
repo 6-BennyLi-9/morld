@@ -5,6 +5,8 @@ import (
 
 	"github.com/6-BennyLi-9/morld/actions"
 	"github.com/6-BennyLi-9/morld/src/morld"
+	"github.com/6-BennyLi-9/morld/src/utils"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 // 验证 Layout 始终返回固定的逻辑分辨率
@@ -25,7 +27,7 @@ func TestGameUpdateActivatesHub(t *testing.T) {
 	called := 0
 	hub.Load(actions.NewInstance(func() { called++ }))
 	g := &morld.Game{
-		MainHubLibrary: actions.HubLibrary{"main": hub},
+		Events: actions.HubLibrary{"main": hub},
 	}
 
 	if err := g.Update(); err != nil {
@@ -39,5 +41,29 @@ func TestGameUpdateActivatesHub(t *testing.T) {
 	}
 	if called != 1 {
 		t.Errorf("runner called %d times after second Update, want 1 (should be dropped)", called)
+	}
+}
+
+// 验证通过别名注册的 Displayer 会挂载到 Game 并在渲染时执行
+func TestGameDisplayersViaAlias(t *testing.T) {
+	g := &morld.Game{
+		Renderers: &utils.Displayers{},
+	}
+
+	called := 0
+	display := g.Renderers
+	display.Load(func(screen *ebiten.Image) actions.ActionResult {
+		called++
+		return actions.ResponseOk
+	})
+
+	g.Renderers.Activate(nil)
+	if called != 1 {
+		t.Fatalf("displayer called %d times, want 1", called)
+	}
+
+	g.Renderers.Activate(nil)
+	if called != 2 {
+		t.Errorf("persistent displayer called %d times after second Activate, want 2", called)
 	}
 }

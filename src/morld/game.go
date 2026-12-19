@@ -2,15 +2,18 @@ package morld
 
 import (
 	"image/color"
+	"strconv"
 
 	"github.com/6-BennyLi-9/morld/actions"
 	"github.com/6-BennyLi-9/morld/assets"
 	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 	"github.com/6-BennyLi-9/morld/src/contentutil/morldaudio"
+	"github.com/6-BennyLi-9/morld/src/rng"
 	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
@@ -19,19 +22,17 @@ const (
 	ScreenHeight = 540
 
 	defaultLanguage = "zh-CN"
-	textLeft        = 32
-	textTop         = 32
-	lineHeight      = 30
 )
 
 // Game 实现了 ebiten.Game 接口
 type Game struct {
-	Log            *utils.Log
-	Sounds         *morldaudio.Sounds
-	Locale         *i18n.Bundle
-	Faces          fonts.Faces
-	AppTitle       string
-	MainHubLibrary actions.HubLibrary
+	Log       *utils.Log
+	Sounds    *morldaudio.Sounds
+	Locale    *i18n.Bundle
+	Faces     fonts.Faces
+	AppTitle  string
+	Events    actions.HubLibrary
+	Renderers *utils.Displayers
 }
 
 // New 创建游戏并加载所有资源, 重要事件写入 logger
@@ -61,59 +62,41 @@ func New(log *utils.Log) *Game {
 		log.Fatal("generating title: %v", err)
 	}
 
-	hub_library := make(actions.HubLibrary)
-	hub_library["main"] = &actions.Hub{}
+	events := make(actions.HubLibrary)
+	events.Init("main")
+	events.Init("display")
 
 	faces := make(fonts.Faces)
 	faces["body"] = fonts.Load(17)
 	faces["title"] = fonts.Load(28)
 
 	g := &Game{
-		Log:            log,
-		Sounds:         &sounds,
-		Locale:         locale,
-		Faces:          faces,
-		AppTitle:       appTitle,
-		MainHubLibrary: hub_library,
+		Log:       log,
+		Sounds:    &sounds,
+		Locale:    locale,
+		Faces:     faces,
+		AppTitle:  appTitle,
+		Events:    events,
+		Renderers: &utils.Displayers{},
 	}
 	g.Log.Info("game ready: title=%q, language=%s", appTitle, locale.Language())
 	return g
 }
 
 // Update 推进一个逻辑帧
-// 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
-	g.MainHubLibrary["main"].Activate()
+	g.Events["main"].Activate()
 	return nil
 }
 
-// Draw 渲染一帧, 并在初始屏幕显示本地化测试内容
+// Draw 渲染一帧
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{R: 0x11, G: 0x14, B: 0x1b, A: 0xff})
-
-	normal := color.RGBA{R: 0xd8, G: 0xe0, B: 0xea, A: 0xff}
-	muted := color.RGBA{R: 0x8b, G: 0x98, B: 0xaa, A: 0xff}
-	accent := color.RGBA{R: 0x7d, G: 0xd3, B: 0xc0, A: 0xff}
-
-	face_title := g.Faces["title"]
-	face_body := g.Faces["body"]
-
-	t := g.Locale.T
-	g.drawText(screen, g.AppTitle, textLeft, textTop, face_title, accent)
-
-	// 本地化测试区块: 同一组 key 在切换语言后会显示不同文案
-	g.drawText(screen, t("screen.test_title"), textLeft, textTop+lineHeight*4, face_title, normal)
-	g.drawText(screen, t("screen.test_message"), textLeft, textTop+lineHeight*6, face_body, normal)
-	g.drawText(screen, t("screen.test_args", t("language.name"), len(g.Locale.Languages())), textLeft, textTop+lineHeight*7, face_body, muted)
-
-	g.drawText(screen, t("screen.play_hint"), textLeft, textTop+lineHeight*9, face_body, normal)
-	g.drawText(screen, t("screen.language_hint"), textLeft, textTop+lineHeight*10, face_body, accent)
-
-	g.drawText(screen, t("screen.fps", ebiten.TPS(), ebiten.ActualFPS()), textLeft, ScreenHeight-28, face_body, muted)
+	g.Renderers.Activate(screen)
 }
 
-// drawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
-func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
+// DrawText 使用已加载的字体绘制文本; 字体不可用时退回到内置调试字体
+func (g *Game) DrawText(screen *ebiten.Image, str string, x, y float64, face text.Face, col color.RGBA) {
 	if face == nil {
 		ebitenutil.DebugPrintAt(screen, str, int(x), int(y))
 		return
@@ -127,4 +110,26 @@ func (g *Game) drawText(screen *ebiten.Image, str string, x, y float64, face tex
 // Layout 返回固定的逻辑分辨率
 func (g *Game) Layout(_, _ int) (int, int) {
 	return ScreenWidth, ScreenHeight
+}
+
+func RandTitle(bundle i18n.Bundle) (string, error) {
+	x, err := strconv.ParseInt(bundle.T("app.title.count"), 10, 32)
+	if err != nil {
+		return "ERR", err
+	} else {
+		random := rng.NewRandomInt(1, int32(x)+1)
+
+		return bundle.T("app.title." + strconv.FormatInt(int64(random.GenerateNxt()), 10)), nil
+	}
+}
+
+func NewKeySensor(key ebiten.Key) actions.Sensor {
+	return func() bool {
+		return inpututil.IsKeyJustPressed(key)
+	}
+}
+func NewMouseSensor(key ebiten.MouseButton) actions.Sensor {
+	return func() bool {
+		return inpututil.IsMouseButtonJustPressed(key)
+	}
 }
