@@ -12,7 +12,7 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	first := rng.NewProbabilityBoolWithSeed(0.777, 9)
 	second := rng.NewProbabilityBoolWithSeed(0.777, 9)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
 			t.Fatalf("GenerateNxt() #%d = %t, want %t", i, got, want)
 		}
@@ -22,17 +22,29 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 // 验证概率误差可以接受
 func TestProbabilityBoolGenerateExactly(t *testing.T) {
 	for i := 0.0; i < 1; i += 0.1 {
-		generateExactlyAt(i, t)
+		random := rng.NewProbabilityBool(i)
+		generateExactlyAt(*random, t)
 	}
 }
 
-func generateExactlyAt(probability float64, t *testing.T) {
-	random := rng.NewProbabilityBool(probability)
+// 验证更改概率后的正确性
+func TestProbabilityBoolSetPosibility(t *testing.T) {
+	random := rng.NewProbabilityBool(0)
+	for i := 0.0; i < 1; i += 0.1 {
+		random.SetProbability(i)
+		generateExactlyAt(*random, t)
+	}
+}
+
+const tolerance float64 = 0.075
+
+func generateExactlyAt(r rng.ProbabilityBool, t *testing.T) {
+	probability := r.GetProbability()
 
 	true_cnt := 0
 
 	for i := 0; i < 4096; i++ {
-		if random.GenerateNxt() {
+		if r.GenerateNxt() {
 			true_cnt++
 		}
 	}
@@ -40,7 +52,7 @@ func generateExactlyAt(probability float64, t *testing.T) {
 	actual := float64(true_cnt) / 4096.0
 	delta := math.Abs(actual - probability)
 
-	if delta > 1e-1 {
+	if delta > tolerance {
 		t.Fatalf("cannot generate exactly at %f, got = %f, detla = %f", probability, actual, delta)
 	}
 }

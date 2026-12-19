@@ -28,7 +28,7 @@ func TestNewEndless(t *testing.T) {
 	called := 0
 	runner := actions.NewEndless(func() { called++ })
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if got := runner(); got != actions.ResponseOk {
 			t.Errorf("call #%d = %v, want ResponseOk", i, got)
 		}
@@ -66,7 +66,7 @@ func TestNewSequenceStaysOnEndless(t *testing.T) {
 	later := actions.NewInstance(func() { order = append(order, 2) })
 	seq := actions.NewSequence(endless, later)
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if got := seq(); got != actions.ResponseOk {
 			t.Fatalf("call #%d = %v, want ResponseOk", i, got)
 		}
