@@ -12,7 +12,7 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	first := rng.NewProbabilityBoolWithSeed(0.777, 9)
 	second := rng.NewProbabilityBoolWithSeed(0.777, 9)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
 			t.Fatalf("GenerateNxt() #%d = %t, want %t", i, got, want)
 		}

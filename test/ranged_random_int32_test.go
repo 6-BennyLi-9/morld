@@ -12,7 +12,7 @@ func TestRandomIntGenerateNxtInRange(t *testing.T) {
 	random := rng.NewRangedRandomInt32WithSeed(-3, 4, 42)
 
 	seen := make(map[int32]bool)
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		got := random.GenerateNxt()
 		if got < random.Min() || got >= random.Max() {
 			t.Fatalf("GenerateNxt() = %d, want [%d, %d)", got, random.Min(), random.Max())
@@ -32,7 +32,7 @@ func TestRandomIntDeterministicWithSeed(t *testing.T) {
 	first := rng.NewRangedRandomInt32WithSeed(1, 100, 7)
 	second := rng.NewRangedRandomInt32WithSeed(1, 100, 7)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
 			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
 		}
@@ -70,7 +70,7 @@ func TestRandomIntResize(t *testing.T) {
 	}
 
 	seen := make(map[int32]bool)
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		got := random.GenerateNxt()
 		if got < random.Min() || got >= random.Max() {
 			t.Fatalf("GenerateNxt() = %d, want [%d, %d)", got, random.Min(), random.Max())
@@ -95,15 +95,15 @@ func TestRandomIntResizePreservesState(t *testing.T) {
 	random := rng.NewRangedRandomInt32WithSeed(0, 1000, 7)
 	fresh := rng.NewRangedRandomInt32WithSeed(1000, 2000, 7)
 
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		random.GenerateNxt()
 	}
 	random.Resize(1000, 2000)
-	for i := 0; i < 5; i++ {
+	for range 5 {
 		fresh.GenerateNxt()
 	}
 
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		if got, want := random.GenerateNxt(), fresh.GenerateNxt(); got != want {
 			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
 		}

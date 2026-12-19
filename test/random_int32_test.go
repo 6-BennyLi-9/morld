@@ -11,7 +11,7 @@ func TestRandomInt32CoversFullRange(t *testing.T) {
 	random := rng.NewRandomInt32WithSeed(42)
 
 	var hasNegative, hasPositive, hasHighBit bool
-	for i := 0; i < 10000; i++ {
+	for range 10000 {
 		got := random.GenerateNxt()
 		if got < 0 {
 			hasNegative = true
@@ -34,7 +34,7 @@ func TestRandomInt32DeterministicWithSeed(t *testing.T) {
 	first := rng.NewRandomInt32WithSeed(7)
 	second := rng.NewRandomInt32WithSeed(7)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
 			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
 		}

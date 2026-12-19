@@ -35,7 +35,7 @@ func titleBundle(t *testing.T, count string, titles map[string]string) *i18n.Bun
 // 验证 RandTitle 在标题数量为 1 时返回唯一标题
 func TestRandTitleSingle(t *testing.T) {
 	bundle := titleBundle(t, "1", map[string]string{"app.title.1": "Only Title"})
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		got, err := morld.RandTitle(*bundle)
 		if err != nil {
 			t.Fatalf("RandTitle() error = %v", err)
