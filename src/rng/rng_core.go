@@ -5,11 +5,13 @@ import (
 	"log"
 	"math"
 	"math/rand/v2"
+
+	"github.com/6-BennyLi-9/morld/src/utils"
 )
 
+// 继承自 [utils.Generator]
 type RandomGenerator[T any] interface {
-	//期望为迭代器模式
-	GenerateNxt() T
+	utils.Generator[T]
 	SetSeed(seed uint64)
 }
 
