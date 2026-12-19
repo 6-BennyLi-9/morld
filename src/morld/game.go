@@ -2,15 +2,18 @@ package morld
 
 import (
 	"image/color"
+	"strconv"
 
 	"github.com/6-BennyLi-9/morld/actions"
 	"github.com/6-BennyLi-9/morld/assets"
 	"github.com/6-BennyLi-9/morld/src/contentutil/fonts"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 	"github.com/6-BennyLi-9/morld/src/contentutil/morldaudio"
+	"github.com/6-BennyLi-9/morld/src/rng"
 	"github.com/6-BennyLi-9/morld/src/utils"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 )
 
@@ -81,13 +84,12 @@ func New(log *utils.Log) *Game {
 }
 
 // Update 推进一个逻辑帧
-// 输入交互由外部事件系统驱动, 这里只保留渲染所需的空实现
 func (g *Game) Update() error {
 	g.Events["main"].Activate()
 	return nil
 }
 
-// Draw 渲染一帧, 并在初始屏幕显示本地化测试内容
+// Draw 渲染一帧
 func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(color.RGBA{R: 0x11, G: 0x14, B: 0x1b, A: 0xff})
 	g.Renderers.Activate(screen)
@@ -108,4 +110,26 @@ func (g *Game) DrawText(screen *ebiten.Image, str string, x, y float64, face tex
 // Layout 返回固定的逻辑分辨率
 func (g *Game) Layout(_, _ int) (int, int) {
 	return ScreenWidth, ScreenHeight
+}
+
+func RandTitle(bundle i18n.Bundle) (string, error) {
+	x, err := strconv.ParseInt(bundle.T("app.title.count"), 10, 32)
+	if err != nil {
+		return "ERR", err
+	} else {
+		random := rng.NewRandomInt(1, int32(x)+1)
+
+		return bundle.T("app.title." + strconv.FormatInt(int64(random.GenerateNxt()), 10)), nil
+	}
+}
+
+func NewKeySensor(key ebiten.Key) actions.Sensor {
+	return func() bool {
+		return inpututil.IsKeyJustPressed(key)
+	}
+}
+func NewMouseSensor(key ebiten.MouseButton) actions.Sensor {
+	return func() bool {
+		return inpututil.IsMouseButtonJustPressed(key)
+	}
 }
