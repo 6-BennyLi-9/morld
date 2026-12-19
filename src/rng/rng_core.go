@@ -17,7 +17,7 @@ type RandomGenerator[T any] interface {
 
 const seedMix uint64 = 0x9e3779b97f4a7c15
 
-// RangedRandomInt32 生成 [min, max) 区间内整数
+// 生成 [min, max) 区间内整数
 type RangedRandomInt32 struct {
 	min    int32
 	max    int32
@@ -25,17 +25,51 @@ type RangedRandomInt32 struct {
 	random *rand.Rand
 }
 
+// 生成完整 int32 区间内的整数
+type RandomInt32 struct {
+	random *rand.Rand
+}
+
+var _ RandomGenerator[int32] = (*RandomInt32)(nil)
+
+// 创建一个使用随机种子的 [RandomInt32]
+func NewRandomInt32() *RandomInt32 {
+	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	return newRandomInt32(source)
+}
+
+// 创建一个使用固定种子的 [RandomInt32]
+func NewRandomInt32WithSeed(seed uint64) *RandomInt32 {
+	source := rand.New(rand.NewPCG(seed, seed^seedMix))
+	return newRandomInt32(source)
+}
+
+func newRandomInt32(source *rand.Rand) *RandomInt32 {
+	return &RandomInt32{
+		random: source,
+	}
+}
+
+func (r *RandomInt32) GenerateNxt() int32 {
+	// 借用 uint32 的全部 32 位, 再按位模式转为 int32, 覆盖完整 int32 区间
+	return int32(r.random.Uint32())
+}
+
+func (r *RandomInt32) SetSeed(seed uint64) {
+	r.random = rand.New(rand.NewPCG(seed, seed^seedMix))
+}
+
 var _ RandomGenerator[int32] = (*RangedRandomInt32)(nil)
 
-// NewRandomInt 创建一个使用随机种子的 RandomInt
-func NewRandomInt(min, max int32) *RangedRandomInt32 {
+// NewRangRandomInt32 创建一个使用随机种子的 [RangedRandomInt32]
+func NewRangedRandomInt32(min, max int32) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
 	return newRandomInt(min, max, source)
 }
 
-// NewRandomIntWithSeed 创建一个使用固定种子的 RandomInt
+// 创建一个使用固定种子的 [RangedRandomInt32]
 // 相同种子与区间会产生相同的随机序列
-func NewRandomIntWithSeed(min, max int32, seed uint64) *RangedRandomInt32 {
+func NewRangedRandomInt32WithSeed(min, max int32, seed uint64) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
 	return newRandomInt(min, max, source)
 }
@@ -60,26 +94,14 @@ func newRandomInt(min, max int32, source *rand.Rand) *RangedRandomInt32 {
 }
 
 func (r *RangedRandomInt32) Min() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
 	return r.min
 }
 
 func (r *RangedRandomInt32) Max() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
 	return r.max
 }
 
 func (r *RangedRandomInt32) GenerateNxt() int32 {
-	if r == nil {
-		panic("rng: nil RandomInt")
-	}
-	if r.random == nil {
-		panic("rng: RandomInt not initialized; use NewRandomInt or NewRandomIntWithSeed")
-	}
 	return r.min + int32(r.random.IntN(int(r.span)))
 }
 
@@ -90,7 +112,7 @@ func (r *RangedRandomInt32) SetSeed(seed uint64) {
 	r.random = rand.New(rand.NewPCG(seed, seed^seedMix))
 }
 
-// RandomFloat64 生成 [0.0, 1.0) 区间内的 float64 类型浮点数
+// 生成 [0.0, 1.0) 区间内的 float64 类型浮点数
 type RandomFloat64 struct {
 	random RangedRandomInt32
 }
@@ -104,7 +126,7 @@ func (r *RandomFloat64) GenerateNxt() float64 {
 }
 
 func (r *RandomFloat64) SetSeed(seed uint64) {
-	r.random = *NewRandomIntWithSeed(0, 1024, seed)
+	r.random = *NewRangedRandomInt32WithSeed(0, 1024, seed)
 }
 
 func NewRandomFloat64() *RandomFloat64 {
