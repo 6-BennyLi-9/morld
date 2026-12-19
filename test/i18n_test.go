@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/internal/i18n"
+	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 )
 
 // 验证语言包加载, 文案查找, 格式化, 回退与语言切换
