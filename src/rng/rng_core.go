@@ -64,17 +64,27 @@ var _ RandomGenerator[int32] = (*RangedRandomInt32)(nil)
 // NewRangRandomInt32 创建一个使用随机种子的 [RangedRandomInt32]
 func NewRangedRandomInt32(min, max int32) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
-	return newRandomInt(min, max, source)
+	return newRangedRandomInt32(min, max, source)
 }
 
 // 创建一个使用固定种子的 [RangedRandomInt32]
 // 相同种子与区间会产生相同的随机序列
 func NewRangedRandomInt32WithSeed(min, max int32, seed uint64) *RangedRandomInt32 {
 	source := rand.New(rand.NewPCG(seed, seed^seedMix))
-	return newRandomInt(min, max, source)
+	return newRangedRandomInt32(min, max, source)
 }
 
-func newRandomInt(min, max int32, source *rand.Rand) *RangedRandomInt32 {
+func newRangedRandomInt32(min, max int32, source *rand.Rand) *RangedRandomInt32 {
+	return &RangedRandomInt32{
+		min:    min,
+		max:    max,
+		span:   checkRange(min, max),
+		random: source,
+	}
+}
+
+// 校验区间并返回跨度, 非法区间会终止程序
+func checkRange(min, max int32) int32 {
 	if max <= min {
 		log.Fatal(fmt.Errorf("rng: invalid range [%d, %d): max must be greater than min", min, max))
 	}
@@ -85,12 +95,14 @@ func newRandomInt(min, max int32, source *rand.Rand) *RangedRandomInt32 {
 		log.Fatal(fmt.Errorf("rng: range [%d, %d) is too large (shout be within int32)", min, max))
 	}
 
-	return &RangedRandomInt32{
-		min:    min,
-		max:    max,
-		span:   int32(span),
-		random: source,
-	}
+	return int32(span)
+}
+
+// Resize 将生成区间调整为 [min, max), 并保留当前随机状态
+func (r *RangedRandomInt32) Resize(min, max int32) {
+	r.min = min
+	r.max = max
+	r.span = checkRange(min, max)
 }
 
 func (r *RangedRandomInt32) Min() int32 {
