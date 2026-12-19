@@ -5,6 +5,7 @@
 *.dll
 *.so
 *.dylib
+*.pak
 *.test
 *.out
 
@@ -19,6 +20,9 @@ go.work.sum
 # OS files
 .DS_Store
 Thumbs.db
+
+# Logs
+/logs
 
 # Agent
 .workbuddy
