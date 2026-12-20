@@ -3,6 +3,7 @@ package test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/6-BennyLi-9/morld/src/utils"
 )
@@ -26,21 +27,34 @@ func TestLogFormatMarkers(t *testing.T) {
 	}
 }
 
-// 验证 Fmt 对参数执行格式化且 Stamp 使用 UTC 时间
+// 验证 Fmt 对参数执行格式化且 Stamp 使用本地时间格式
 func TestLogFmtStamp(t *testing.T) {
 	msg := utils.Fmt('X', "value=%d %s", 7, "end")
-	if !strings.Contains(string(msg), "[X] ") {
-		t.Errorf("Fmt() = %q, want marker %q", msg, "[X] ")
-	}
-	if !strings.HasSuffix(string(msg), "value=7 end") {
-		t.Errorf("Fmt() = %q, want formatted suffix", msg)
-	}
-	if !strings.Contains(string(msg), "UTC") {
-		t.Errorf("Fmt() = %q, want UTC timestamp", msg)
-	}
-
 	stamp := utils.Stamp('D')
-	if !strings.Contains(stamp, "[D] ") || !strings.Contains(stamp, "UTC") {
-		t.Errorf("Stamp() = %q, want marker and UTC", stamp)
+	cases := []struct {
+		name   string
+		value  string
+		suffix string
+	}{
+		{"Fmt", string(msg), " [X] value=7 end"},
+		{"Stamp", stamp, " [D] "},
+	}
+	for _, c := range cases {
+		if strings.Contains(c.value, "UTC") {
+			t.Errorf("%s() = %q, should not contain UTC", c.name, c.value)
+		}
+		if !strings.HasSuffix(c.value, c.suffix) {
+			t.Errorf("%s() = %q, want suffix %q", c.name, c.value, c.suffix)
+			continue
+		}
+		stampText := strings.TrimSuffix(c.value, c.suffix)
+		got, err := time.ParseInLocation("2006-01-02 15:04:05.00", stampText, time.Local)
+		if err != nil {
+			t.Errorf("%s() timestamp = %q, want layout 2006-01-02 15:04:05.00: %v", c.name, stampText, err)
+			continue
+		}
+		if diff := time.Since(got); diff < -time.Second || diff > 2*time.Second {
+			t.Errorf("%s() timestamp = %q, want time near now", c.name, stampText)
+		}
 	}
 }
