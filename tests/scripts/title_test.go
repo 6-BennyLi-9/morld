@@ -2,6 +2,7 @@ package scripts
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"testing"
@@ -15,9 +16,7 @@ import (
 func titleBundle(t *testing.T, count string, titles map[string]string) *i18n.Bundle {
 	t.Helper()
 	messages := map[string]string{"app.title.count": count}
-	for k, v := range titles {
-		messages[k] = v
-	}
+	maps.Copy(messages, titles)
 	data, err := json.Marshal(messages)
 	if err != nil {
 		t.Fatalf("marshal locale: %v", err)
