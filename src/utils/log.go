@@ -13,7 +13,7 @@ import (
 type LogMessage string
 
 func Stamp(x rune) string {
-	return time.Now().UTC().String() + fmt.Sprintf(" [%c] ", x)
+	return time.Now().Format("2006-01-02 15:04:05.00") + fmt.Sprintf(" [%c] ", x)
 }
 
 func Fmt(x rune, s string, a ...any) LogMessage {
