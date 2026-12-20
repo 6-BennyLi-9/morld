@@ -36,9 +36,8 @@ func checkPseudoFrequency(t *testing.T, random *rng.PseudoProbabilityBool, p flo
 			trueCount++
 		}
 		delta := math.Abs(float64(trueCount)/float64(n) - p)
-		if bound := 1/float64(n) + 1e-12; delta > bound {
-			t.Fatalf("frequency deviation = %f at n=%d, p=%f, want <= %f", delta, n, p, bound)
-		}
+		bound := 1/float64(n) + 1e-12
+		tests.AssertTrue(t, delta <= bound, "frequency deviation = %f at n=%d, p=%f, want <= %f", delta, n, p, bound)
 	}
 }
 
@@ -50,9 +49,8 @@ func TestPseudoProbabilityBoolEffectiveProbabilityRange(t *testing.T) {
 			tests.AssertEq(t, random.GetEffectiveProbability(), p, "GetEffectiveProbability()")
 			for i := range 4096 {
 				random.GenerateNxt()
-				if got := random.GetEffectiveProbability(); got < 0 || got > 1 {
-					t.Fatalf("GetEffectiveProbability() = %f at #%d, want in [0, 1]", got, i)
-				}
+				got := random.GetEffectiveProbability()
+				tests.AssertTrue(t, got >= 0 && got <= 1, "GetEffectiveProbability() = %f at #%d, want in [0, 1]", got, i)
 			}
 		}
 	}
@@ -102,9 +100,7 @@ func TestPseudoProbabilityBoolSuppressesRuns(t *testing.T) {
 			longestFalse = max(longestFalse, runFalse)
 		}
 	}
-	if longestTrue > 4 || longestFalse > 4 {
-		t.Fatalf("longest runs = (%d, %d), want <= 4", longestTrue, longestFalse)
-	}
+	tests.AssertTrue(t, longestTrue <= 4 && longestFalse <= 4, "longest runs = (%d, %d), want <= 4", longestTrue, longestFalse)
 }
 
 // 验证小样本下伪随机实现的概率精度优于普通实现
@@ -130,10 +126,6 @@ func TestPseudoProbabilityBoolCloserThanPlain(t *testing.T) {
 		plainMax = math.Max(plainMax, math.Abs(float64(plainCount)/samples-p))
 		pseudoMax = math.Max(pseudoMax, math.Abs(float64(pseudoCount)/samples-p))
 	}
-	if pseudoMax >= 1/float64(samples) {
-		t.Fatalf("pseudo max deviation = %f, want < %f", pseudoMax, 1/float64(samples))
-	}
-	if pseudoMax >= plainMax {
-		t.Fatalf("pseudo max deviation = %f, plain max deviation = %f", pseudoMax, plainMax)
-	}
+	tests.AssertTrue(t, pseudoMax < 1/float64(samples), "pseudo max deviation = %f, want < %f", pseudoMax, 1/float64(samples))
+	tests.AssertTrue(t, pseudoMax < plainMax, "pseudo max deviation = %f, plain max deviation = %f, want pseudo < plain", pseudoMax, plainMax)
 }

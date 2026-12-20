@@ -25,9 +25,7 @@ func TestRandomInt32CoversFullRange(t *testing.T) {
 		}
 	}
 
-	if !hasNegative || !hasPositive || !hasHighBit {
-		t.Fatalf("GenerateNxt() samples did not cover the full int32 range: negative=%t positive=%t highBit=%t", hasNegative, hasPositive, hasHighBit)
-	}
+	tests.AssertTrue(t, hasNegative && hasPositive && hasHighBit, "GenerateNxt() samples did not cover the full int32 range: negative=%t positive=%t highBit=%t", hasNegative, hasPositive, hasHighBit)
 }
 
 // 验证相同种子会产生相同的随机序列

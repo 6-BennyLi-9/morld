@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -44,38 +43,24 @@ func TestLogLifecycle(t *testing.T) {
 	closeErr := l.Close()
 	secondCloseErr := l.Close()
 
-	if !strings.HasPrefix(filepath.Base(path), "morld-") {
-		t.Errorf("Path() = %q, want a morld-*.log file", path)
-	}
+	tests.AssertHasPrefix(t, filepath.Base(path), "morld-", "Path()")
 	tests.AssertEq(t, filepath.Ext(path), ".log", "Path() extension")
 	tests.AssertEq(t, filepath.Dir(path), dir, "log path dir")
-	if uncheckedErr != nil {
-		t.Errorf("InfoUnchecked() error = %v, want nil", uncheckedErr)
-	}
+	tests.AssertNoErr(t, uncheckedErr, "InfoUnchecked()")
 	tests.AssertEq(t, parsed, 42, "Parse()")
-	if closeErr != nil {
-		t.Errorf("Close() error = %v", closeErr)
-	}
-	if secondCloseErr != nil {
-		t.Errorf("second Close() error = %v, want nil", secondCloseErr)
-	}
-	if !strings.Contains(buf.String(), "to buffer") {
-		t.Errorf("SetOutput buffer = %q, want logged message", buf.String())
-	}
+	tests.AssertNoErr(t, closeErr, "Close()")
+	tests.AssertNoErr(t, secondCloseErr, "second Close()")
+	tests.AssertContains(t, buf.String(), "to buffer", "SetOutput buffer")
 
 	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read log file: %v", err)
-	}
+	tests.AssertNoErr(t, err, "read log file")
 	text := string(data)
 	for _, want := range []string{
 		"info 1", "warn 2", "err 3", "dbg 4",
 		"unchecked ok", "unchecked warn", "unchecked err", "unchecked dbg",
 		"assertion failed", "error info: boom", "unexpected statement", "to buffer",
 	} {
-		if !strings.Contains(text, want) {
-			t.Errorf("log file missing %q", want)
-		}
+		tests.AssertContains(t, text, want, "log file")
 	}
 }
 

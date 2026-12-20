@@ -18,40 +18,37 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	}
 }
 
-// 验证概率误差可以接受
+// 验证生成频率与目标概率的偏差在容差内
 func TestProbabilityBoolGenerateExactly(t *testing.T) {
 	for i := 0.0; i < 1; i += 0.1 {
 		random := rng.NewProbabilityBool(i)
-		generateExactlyAt(*random, t)
+		generateExactlyAt(t, *random)
 	}
 }
 
-// 验证更改概率后的正确性
-func TestProbabilityBoolSetPosibility(t *testing.T) {
+// 验证更改概率后生成频率仍符合目标概率
+func TestProbabilityBoolSetProbability(t *testing.T) {
 	random := rng.NewProbabilityBool(0)
 	for i := 0.0; i < 1; i += 0.1 {
 		random.SetProbability(i)
-		generateExactlyAt(*random, t)
+		generateExactlyAt(t, *random)
 	}
 }
 
 const tolerance float64 = 0.075
 
-func generateExactlyAt(r rng.ProbabilityBool, t *testing.T) {
+func generateExactlyAt(t *testing.T, r rng.ProbabilityBool) {
+	t.Helper()
 	probability := r.GetProbability()
+	trueCount := 0
 
-	true_cnt := 0
-
-	for i := 0; i < 4096; i++ {
+	for range 4096 {
 		if r.GenerateNxt() {
-			true_cnt++
+			trueCount++
 		}
 	}
 
-	actual := float64(true_cnt) / 4096.0
+	actual := float64(trueCount) / 4096.0
 	delta := math.Abs(actual - probability)
-
-	if delta > tolerance {
-		t.Fatalf("cannot generate exactly at %f, got = %f, detla = %f", probability, actual, delta)
-	}
+	tests.AssertTrue(t, delta <= tolerance, "probability = %f, actual = %f, delta = %f, want <= %f", probability, actual, delta, tolerance)
 }

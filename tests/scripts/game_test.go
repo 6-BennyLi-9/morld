@@ -29,13 +29,9 @@ func TestGameUpdateActivatesHub(t *testing.T) {
 		Events: actions.HubLibrary{"main": hub},
 	}
 
-	if err := g.Update(); err != nil {
-		t.Fatalf("Update() error = %v", err)
-	}
+	tests.AssertNoErr(t, g.Update(), "Update()")
 	tests.AssertEq(t, called, 1, "runner call count after first Update")
-	if err := g.Update(); err != nil {
-		t.Fatalf("second Update() error = %v", err)
-	}
+	tests.AssertNoErr(t, g.Update(), "second Update()")
 	tests.AssertEq(t, called, 1, "runner call count after second Update should be dropped")
 }
 

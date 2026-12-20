@@ -1,10 +1,10 @@
 package scripts
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/src/utils"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证日志格式函数带有正确的级别标记
@@ -20,27 +20,18 @@ func TestLogFormatMarkers(t *testing.T) {
 		{"DbgF", utils.DbgF("hello %d", 4), "[D] "},
 	}
 	for _, c := range cases {
-		if !strings.Contains(string(c.msg), c.mark) {
-			t.Errorf("%s() = %q, want marker %q", c.name, c.msg, c.mark)
-		}
+		tests.AssertContains(t, string(c.msg), c.mark, "%s()", c.name)
 	}
 }
 
 // 验证 Fmt 对参数执行格式化且 Stamp 使用 UTC 时间
 func TestLogFmtStamp(t *testing.T) {
 	msg := utils.Fmt('X', "value=%d %s", 7, "end")
-	if !strings.Contains(string(msg), "[X] ") {
-		t.Errorf("Fmt() = %q, want marker %q", msg, "[X] ")
-	}
-	if !strings.HasSuffix(string(msg), "value=7 end") {
-		t.Errorf("Fmt() = %q, want formatted suffix", msg)
-	}
-	if !strings.Contains(string(msg), "UTC") {
-		t.Errorf("Fmt() = %q, want UTC timestamp", msg)
-	}
+	tests.AssertContains(t, string(msg), "[X] ", "Fmt() marker")
+	tests.AssertHasSuffix(t, string(msg), "value=7 end", "Fmt() formatted suffix")
+	tests.AssertContains(t, string(msg), "UTC", "Fmt() timestamp")
 
 	stamp := utils.Stamp('D')
-	if !strings.Contains(stamp, "[D] ") || !strings.Contains(stamp, "UTC") {
-		t.Errorf("Stamp() = %q, want marker and UTC", stamp)
-	}
+	tests.AssertContains(t, stamp, "[D] ", "Stamp() marker")
+	tests.AssertContains(t, stamp, "UTC", "Stamp() timestamp")
 }

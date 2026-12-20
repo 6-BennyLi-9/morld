@@ -18,17 +18,11 @@ func titleBundle(t *testing.T, count string, titles map[string]string) *i18n.Bun
 	messages := map[string]string{"app.title.count": count}
 	maps.Copy(messages, titles)
 	data, err := json.Marshal(messages)
-	if err != nil {
-		t.Fatalf("marshal locale: %v", err)
-	}
+	tests.AssertNoErr(t, err, "marshal locale")
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "en-US.json"), data, 0644); err != nil {
-		t.Fatalf("write locale file: %v", err)
-	}
+	tests.AssertNoErr(t, os.WriteFile(filepath.Join(dir, "en-US.json"), data, 0644), "write locale file")
 	bundle, err := i18n.Load(dir, "en-US")
-	if err != nil {
-		t.Fatalf("load locale: %v", err)
-	}
+	tests.AssertNoErr(t, err, "load locale")
 	return bundle
 }
 
@@ -37,9 +31,7 @@ func TestRandTitleSingle(t *testing.T) {
 	bundle := titleBundle(t, "1", map[string]string{"app.title.1": "Only Title"})
 	for range 10 {
 		got, err := morld.RandTitle(*bundle)
-		if err != nil {
-			t.Fatalf("RandTitle() error = %v", err)
-		}
+		tests.AssertNoErr(t, err, "RandTitle()")
 		tests.AssertEq(t, got, "Only Title", "RandTitle()")
 	}
 }
@@ -57,12 +49,8 @@ func TestRandTitleCoverage(t *testing.T) {
 	seen := make(map[string]bool)
 	for i := 0; i < 300; i++ {
 		got, err := morld.RandTitle(*bundle)
-		if err != nil {
-			t.Fatalf("RandTitle() error = %v", err)
-		}
-		if !expected[got] {
-			t.Errorf("RandTitle() = %q, want one of the configured titles", got)
-		}
+		tests.AssertNoErr(t, err, "RandTitle()")
+		tests.AssertTrue(t, expected[got], "RandTitle() = %q, want one of the configured titles", got)
 		seen[got] = true
 	}
 	tests.AssertEq(t, len(seen), len(expected), "RandTitle() title coverage")
@@ -72,8 +60,6 @@ func TestRandTitleCoverage(t *testing.T) {
 func TestRandTitleInvalidCount(t *testing.T) {
 	bundle := titleBundle(t, "not-a-number", nil)
 	got, err := morld.RandTitle(*bundle)
-	if err == nil {
-		t.Error("RandTitle() with invalid count should return an error")
-	}
+	tests.AssertErr(t, err, "RandTitle() with invalid count should fail")
 	tests.AssertEq(t, got, "ERR", "RandTitle() with invalid count")
 }

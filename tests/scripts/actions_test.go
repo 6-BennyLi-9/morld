@@ -1,7 +1,6 @@
 package scripts
 
 import (
-	"reflect"
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/actions"
@@ -39,9 +38,7 @@ func TestNewSequence(t *testing.T) {
 	tests.AssertEq(t, seq(), actions.ResponseOk, "call #1")
 	tests.AssertEq(t, seq(), actions.ResponseOk, "call #2")
 	tests.AssertEq(t, seq(), actions.ResponseClose, "call #3")
-	if want := []int{1, 2}; !reflect.DeepEqual(order, want) {
-		t.Errorf("execution order = %v, want %v", order, want)
-	}
+	tests.AssertDeepEq(t, order, []int{1, 2}, "execution order")
 }
 
 // 验证 NewSequence 遇到保持打开的动作时不会推进到后续动作
@@ -114,15 +111,11 @@ func TestHubActivate(t *testing.T) {
 	hub.Load(actions.NewEndless(func() { order = append(order, 3) }))
 
 	hub.Activate()
-	if want := []int{1, 2, 3}; !reflect.DeepEqual(order, want) {
-		t.Fatalf("first activation order = %v, want %v", order, want)
-	}
+	tests.AssertDeepEq(t, order, []int{1, 2, 3}, "first activation order")
 
 	order = nil
 	hub.Activate()
-	if want := []int{3}; !reflect.DeepEqual(order, want) {
-		t.Fatalf("second activation order = %v, want %v", order, want)
-	}
+	tests.AssertDeepEq(t, order, []int{3}, "second activation order")
 }
 
 // 验证空 Hub 可安全激活

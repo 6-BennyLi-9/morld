@@ -7,15 +7,13 @@ import (
 	"github.com/6-BennyLi-9/morld/tests"
 )
 
-// 验证 GenerateNxt 生成的值始终落在 [1.0, 0.0) 区间内
+// 验证 GenerateNxt 生成的值始终落在 [0.0, 1.0) 区间内
 func TestRandomFloat64GenerateNxtInRange(t *testing.T) {
 	random := rng.NewRandomFloat64()
 
-	for range 1000 {
+	for i := range 1000 {
 		got := random.GenerateNxt()
-		if got < 0 || got >= 1 {
-			t.Fatalf("GenerateNxt() = %f, want [0.0, 1.1)", got)
-		}
+		tests.AssertTrue(t, got >= 0 && got < 1, "GenerateNxt() = %f at #%d, want in [0.0, 1.0)", got, i)
 	}
 }
 
@@ -28,9 +26,7 @@ func TestRandomFloat64FullPrecision(t *testing.T) {
 		seen[random.GenerateNxt()] = struct{}{}
 	}
 
-	if len(seen) <= 1024 {
-		t.Fatalf("GenerateNxt() produced %d distinct values, want more than 1024", len(seen))
-	}
+	tests.AssertTrue(t, len(seen) > 1024, "GenerateNxt() produced %d distinct values, want more than 1024", len(seen))
 }
 
 // 验证相同种子与区间会产生相同的随机序列
