@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证语言包加载, 文案查找, 格式化, 回退与语言切换
@@ -27,21 +27,21 @@ func TestI18nBundle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("i18n.Load() error = %v", err)
 	}
-	morld_tests.AssertEq(t, bundle.Language(), "en-US", "Language()")
+	tests.AssertEq(t, bundle.Language(), "en-US", "Language()")
 	if got, want := bundle.Languages(), []string{"en-US", "zh-CN"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("Languages() = %v, want %v", got, want)
 	}
-	morld_tests.AssertEq(t, bundle.T("hello"), "Hello", "T(hello)")
-	morld_tests.AssertEq(t, bundle.T("greeting", "world"), "Hi, world", "T(greeting)")
-	morld_tests.AssertEq(t, bundle.T("count", 3), "3 items", "T(count)")
-	morld_tests.AssertEq(t, bundle.T("missing"), "missing", "T(missing) should return the key itself")
+	tests.AssertEq(t, bundle.T("hello"), "Hello", "T(hello)")
+	tests.AssertEq(t, bundle.T("greeting", "world"), "Hi, world", "T(greeting)")
+	tests.AssertEq(t, bundle.T("count", 3), "3 items", "T(count)")
+	tests.AssertEq(t, bundle.T("missing"), "missing", "T(missing) should return the key itself")
 
 	if err := bundle.SetLanguage("zh-CN"); err != nil {
 		t.Fatalf("SetLanguage(zh-CN) error = %v", err)
 	}
-	morld_tests.AssertEq(t, bundle.T("hello"), "Hello from zh-CN", "T(hello) after switch")
-	morld_tests.AssertEq(t, bundle.T("greeting", "world"), "Hi, world", "T(greeting) after switch should fall back to default language")
-	morld_tests.AssertEq(t, bundle.NextLanguage(), "en-US", "NextLanguage()")
+	tests.AssertEq(t, bundle.T("hello"), "Hello from zh-CN", "T(hello) after switch")
+	tests.AssertEq(t, bundle.T("greeting", "world"), "Hi, world", "T(greeting) after switch should fall back to default language")
+	tests.AssertEq(t, bundle.NextLanguage(), "en-US", "NextLanguage()")
 	if err := bundle.SetLanguage("fr"); err == nil {
 		t.Error("SetLanguage(fr) should return an error")
 	}

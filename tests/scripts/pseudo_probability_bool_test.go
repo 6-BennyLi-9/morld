@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证相同种子会产生相同的随机序列
@@ -14,7 +14,7 @@ func TestPseudoProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	second := rng.NewPseudoProbabilityBoolWithSeed(0.777, 9)
 
 	for i := range 1000 {
-		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 
@@ -47,7 +47,7 @@ func TestPseudoProbabilityBoolEffectiveProbabilityRange(t *testing.T) {
 	for _, p := range []float64{0, 0.1, 0.5, 0.9, 1} {
 		for seed := uint64(1); seed <= 8; seed++ {
 			random := rng.NewPseudoProbabilityBoolWithSeed(p, seed)
-			morld_tests.AssertEq(t, random.GetEffectiveProbability(), p, "GetEffectiveProbability()")
+			tests.AssertEq(t, random.GetEffectiveProbability(), p, "GetEffectiveProbability()")
 			for i := range 4096 {
 				random.GenerateNxt()
 				if got := random.GetEffectiveProbability(); got < 0 || got > 1 {
@@ -66,8 +66,8 @@ func TestPseudoProbabilityBoolSetProbability(t *testing.T) {
 	}
 
 	random.SetProbability(0.25)
-	morld_tests.AssertEq(t, random.GetProbability(), 0.25, "GetProbability() after SetProbability")
-	morld_tests.AssertEq(t, random.GetEffectiveProbability(), 0.25, "GetEffectiveProbability() after SetProbability")
+	tests.AssertEq(t, random.GetProbability(), 0.25, "GetProbability() after SetProbability")
+	tests.AssertEq(t, random.GetEffectiveProbability(), 0.25, "GetEffectiveProbability() after SetProbability")
 	checkPseudoFrequency(t, random, 0.25, 4096)
 }
 
@@ -80,9 +80,9 @@ func TestPseudoProbabilityBoolSetSeed(t *testing.T) {
 	}
 
 	random.SetSeed(9)
-	morld_tests.AssertEq(t, random.GetEffectiveProbability(), 0.5, "GetEffectiveProbability() after SetSeed")
+	tests.AssertEq(t, random.GetEffectiveProbability(), 0.5, "GetEffectiveProbability() after SetSeed")
 	for i := range 1000 {
-		morld_tests.AssertEq(t, random.GenerateNxt(), reference.GenerateNxt(), "GenerateNxt() #%d after SetSeed", i)
+		tests.AssertEq(t, random.GenerateNxt(), reference.GenerateNxt(), "GenerateNxt() #%d after SetSeed", i)
 	}
 }
 

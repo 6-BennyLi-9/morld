@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/6-BennyLi-9/morld/assets"
-	"github.com/6-BennyLi-9/morld/morld_tests"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 构造测试用 pak 索引项, nameLen 为 nil 时使用 name 的长度
@@ -163,7 +163,7 @@ func openPackedAssets(t *testing.T) *assets.Archive {
 	if err != nil {
 		t.Fatalf("open archive: %v", err)
 	}
-	morld_tests.AssertEq(t, archive.Path(), packPath, "Archive.Path()")
+	tests.AssertEq(t, archive.Path(), packPath, "Archive.Path()")
 	return archive
 }
 
@@ -200,11 +200,11 @@ func TestArchiveFSOperations(t *testing.T) {
 	if finfo.IsDir() {
 		t.Errorf("file info IsDir() = true, want false")
 	}
-	morld_tests.AssertEq(t, finfo.Name(), "zh-CN.json", "file info name")
+	tests.AssertEq(t, finfo.Name(), "zh-CN.json", "file info name")
 	if finfo.Size() <= 0 {
 		t.Errorf("file info size = %d, want positive", finfo.Size())
 	}
-	morld_tests.AssertEq(t, finfo.Mode(), fs.FileMode(0444), "file info mode")
+	tests.AssertEq(t, finfo.Mode(), fs.FileMode(0444), "file info mode")
 	if !finfo.ModTime().IsZero() || finfo.Sys() != nil {
 		t.Error("file info ModTime/Sys should be zero/nil")
 	}
@@ -280,8 +280,8 @@ func TestArchiveReadDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("entry Info() error = %v", err)
 	}
-	morld_tests.AssertEq(t, first.Name(), rest[0].Name(), "entry Info().Name()")
-	morld_tests.AssertEq(t, first.ModTime(), time.Time{}, "entry Info().ModTime()")
+	tests.AssertEq(t, first.Name(), rest[0].Name(), "entry Info().Name()")
+	tests.AssertEq(t, first.ModTime(), time.Time{}, "entry Info().ModTime()")
 }
 
 // 验证打包空目录时返回错误
@@ -296,5 +296,5 @@ func TestPackEmptyDirectory(t *testing.T) {
 func TestDefaultPathFromEnv(t *testing.T) {
 	custom := filepath.Join(t.TempDir(), "custom.pak")
 	t.Setenv(assets.EnvPath, custom)
-	morld_tests.AssertEq(t, assets.DefaultPath(), custom, "DefaultPath()")
+	tests.AssertEq(t, assets.DefaultPath(), custom, "DefaultPath()")
 }

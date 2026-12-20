@@ -3,8 +3,8 @@ package scripts
 import (
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 GenerateNxt 的采样能覆盖正负两侧及完整 int32 的高低位, 不受区间参数限制
@@ -36,7 +36,7 @@ func TestRandomInt32DeterministicWithSeed(t *testing.T) {
 	second := rng.NewRandomInt32WithSeed(7)
 
 	for i := range 100 {
-		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 
@@ -52,6 +52,6 @@ func TestRandomInt32SetSeed(t *testing.T) {
 
 	first.SetSeed(2)
 	for i, expected := range want {
-		morld_tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
 	}
 }

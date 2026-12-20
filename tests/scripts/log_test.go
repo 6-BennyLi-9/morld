@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/utils"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证日志创建, 分级写入, 断言辅助, 输出重定向与重复关闭
@@ -47,12 +47,12 @@ func TestLogLifecycle(t *testing.T) {
 	if !strings.HasPrefix(filepath.Base(path), "morld-") {
 		t.Errorf("Path() = %q, want a morld-*.log file", path)
 	}
-	morld_tests.AssertEq(t, filepath.Ext(path), ".log", "Path() extension")
-	morld_tests.AssertEq(t, filepath.Dir(path), dir, "log path dir")
+	tests.AssertEq(t, filepath.Ext(path), ".log", "Path() extension")
+	tests.AssertEq(t, filepath.Dir(path), dir, "log path dir")
 	if uncheckedErr != nil {
 		t.Errorf("InfoUnchecked() error = %v, want nil", uncheckedErr)
 	}
-	morld_tests.AssertEq(t, parsed, 42, "Parse()")
+	tests.AssertEq(t, parsed, 42, "Parse()")
 	if closeErr != nil {
 		t.Errorf("Close() error = %v", closeErr)
 	}

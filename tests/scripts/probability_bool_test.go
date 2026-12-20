@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证相同种子与区间会产生相同的随机序列
@@ -14,7 +14,7 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	second := rng.NewProbabilityBoolWithSeed(0.777, 9)
 
 	for i := range 100 {
-		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 

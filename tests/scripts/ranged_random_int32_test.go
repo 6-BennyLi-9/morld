@@ -3,8 +3,8 @@ package scripts
 import (
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 GenerateNxt 生成的值始终落在 [Min(), Max()) 区间内
@@ -34,7 +34,7 @@ func TestRandomIntDeterministicWithSeed(t *testing.T) {
 	second := rng.NewRangedRandomInt32WithSeed(1, 100, 7)
 
 	for i := range 100 {
-		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 
@@ -50,7 +50,7 @@ func TestRandomIntSetSeed(t *testing.T) {
 
 	first.SetSeed(2)
 	for i, expected := range want {
-		morld_tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
 	}
 }
 
@@ -59,8 +59,8 @@ func TestRandomIntResize(t *testing.T) {
 	random := rng.NewRangedRandomInt32WithSeed(-3, 4, 42)
 	random.Resize(10, 13)
 
-	morld_tests.AssertEq(t, random.Min(), int32(10), "Min()")
-	morld_tests.AssertEq(t, random.Max(), int32(13), "Max()")
+	tests.AssertEq(t, random.Min(), int32(10), "Min()")
+	tests.AssertEq(t, random.Max(), int32(13), "Max()")
 
 	seen := make(map[int32]bool)
 	for range 100 {
@@ -97,6 +97,6 @@ func TestRandomIntResizePreservesState(t *testing.T) {
 	}
 
 	for i := range 20 {
-		morld_tests.AssertEq(t, random.GenerateNxt(), fresh.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, random.GenerateNxt(), fresh.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }

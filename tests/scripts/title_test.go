@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 	"github.com/6-BennyLi-9/morld/src/morld"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 构造一个包含指定标题数量的语言包
@@ -41,7 +41,7 @@ func TestRandTitleSingle(t *testing.T) {
 		if err != nil {
 			t.Fatalf("RandTitle() error = %v", err)
 		}
-		morld_tests.AssertEq(t, got, "Only Title", "RandTitle()")
+		tests.AssertEq(t, got, "Only Title", "RandTitle()")
 	}
 }
 
@@ -66,7 +66,7 @@ func TestRandTitleCoverage(t *testing.T) {
 		}
 		seen[got] = true
 	}
-	morld_tests.AssertEq(t, len(seen), len(expected), "RandTitle() title coverage")
+	tests.AssertEq(t, len(seen), len(expected), "RandTitle() title coverage")
 }
 
 // 验证标题数量非法时 RandTitle 返回错误占位符
@@ -76,5 +76,5 @@ func TestRandTitleInvalidCount(t *testing.T) {
 	if err == nil {
 		t.Error("RandTitle() with invalid count should return an error")
 	}
-	morld_tests.AssertEq(t, got, "ERR", "RandTitle() with invalid count")
+	tests.AssertEq(t, got, "ERR", "RandTitle() with invalid count")
 }

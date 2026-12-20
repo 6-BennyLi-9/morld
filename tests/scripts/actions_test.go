@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/actions"
-	"github.com/6-BennyLi-9/morld/morld_tests"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 NewInstance 每次执行动作后返回关闭
@@ -13,9 +13,9 @@ func TestNewInstance(t *testing.T) {
 	called := 0
 	runner := actions.NewInstance(func() { called++ })
 
-	morld_tests.AssertEq(t, runner(), actions.ResponseClose, "first call")
-	morld_tests.AssertEq(t, runner(), actions.ResponseClose, "second call")
-	morld_tests.AssertEq(t, called, 2, "action call count")
+	tests.AssertEq(t, runner(), actions.ResponseClose, "first call")
+	tests.AssertEq(t, runner(), actions.ResponseClose, "second call")
+	tests.AssertEq(t, called, 2, "action call count")
 }
 
 // 验证 NewEndless 每次激活都执行动作并保持打开
@@ -24,9 +24,9 @@ func TestNewEndless(t *testing.T) {
 	runner := actions.NewEndless(func() { called++ })
 
 	for i := range 3 {
-		morld_tests.AssertEq(t, runner(), actions.ResponseOk, "call #%d", i)
+		tests.AssertEq(t, runner(), actions.ResponseOk, "call #%d", i)
 	}
-	morld_tests.AssertEq(t, called, 3, "action call count")
+	tests.AssertEq(t, called, 3, "action call count")
 }
 
 // 验证 NewSequence 逐个推进一次性动作, 耗尽后关闭
@@ -36,9 +36,9 @@ func TestNewSequence(t *testing.T) {
 	second := actions.NewInstance(func() { order = append(order, 2) })
 	seq := actions.NewSequence(first, second)
 
-	morld_tests.AssertEq(t, seq(), actions.ResponseOk, "call #1")
-	morld_tests.AssertEq(t, seq(), actions.ResponseOk, "call #2")
-	morld_tests.AssertEq(t, seq(), actions.ResponseClose, "call #3")
+	tests.AssertEq(t, seq(), actions.ResponseOk, "call #1")
+	tests.AssertEq(t, seq(), actions.ResponseOk, "call #2")
+	tests.AssertEq(t, seq(), actions.ResponseClose, "call #3")
 	if want := []int{1, 2}; !reflect.DeepEqual(order, want) {
 		t.Errorf("execution order = %v, want %v", order, want)
 	}
@@ -52,18 +52,18 @@ func TestNewSequenceStaysOnEndless(t *testing.T) {
 	seq := actions.NewSequence(endless, later)
 
 	for i := range 3 {
-		morld_tests.AssertEq(t, seq(), actions.ResponseOk, "call #%d", i)
+		tests.AssertEq(t, seq(), actions.ResponseOk, "call #%d", i)
 	}
-	morld_tests.AssertEq(t, len(order), 3, "action call count")
+	tests.AssertEq(t, len(order), 3, "action call count")
 	for i, v := range order {
-		morld_tests.AssertEq(t, v, 1, "later action executed, order[%d]", i)
+		tests.AssertEq(t, v, 1, "later action executed, order[%d]", i)
 	}
 }
 
 // 验证空序列直接返回关闭
 func TestNewSequenceEmpty(t *testing.T) {
 	seq := actions.NewSequence()
-	morld_tests.AssertEq(t, seq(), actions.ResponseClose, "empty sequence")
+	tests.AssertEq(t, seq(), actions.ResponseClose, "empty sequence")
 }
 
 // 验证 NewConnected 仅在传感器触发时执行动作
@@ -75,12 +75,12 @@ func TestNewConnected(t *testing.T) {
 		actions.NewInstance(func() { called++ }),
 	)
 
-	morld_tests.AssertEq(t, runner(), actions.ResponseClose, "active sensor should use inner runner")
-	morld_tests.AssertEq(t, called, 1, "action call count")
+	tests.AssertEq(t, runner(), actions.ResponseClose, "active sensor should use inner runner")
+	tests.AssertEq(t, called, 1, "action call count")
 
 	active = false
-	morld_tests.AssertEq(t, runner(), actions.ResponseOk, "inactive sensor")
-	morld_tests.AssertEq(t, called, 1, "inactive sensor should not execute action")
+	tests.AssertEq(t, runner(), actions.ResponseOk, "inactive sensor")
+	tests.AssertEq(t, called, 1, "inactive sensor should not execute action")
 }
 
 // 验证传感器的或与非组合
@@ -101,7 +101,7 @@ func TestSensorLogic(t *testing.T) {
 		{"yes and yes", yes.And(yes)(), true},
 	}
 	for _, c := range cases {
-		morld_tests.AssertEq(t, c.got, c.want, "%s", c.name)
+		tests.AssertEq(t, c.got, c.want, "%s", c.name)
 	}
 }
 
@@ -169,6 +169,6 @@ func TestSensorLogicDerived(t *testing.T) {
 		{"chain nand or", yes.Nand(no.Or(no))(), true},
 	}
 	for _, c := range cases {
-		morld_tests.AssertEq(t, c.got, c.want, "%s", c.name)
+		tests.AssertEq(t, c.got, c.want, "%s", c.name)
 	}
 }

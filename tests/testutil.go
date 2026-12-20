@@ -1,4 +1,4 @@
-package morld_tests
+package tests
 
 import (
 	"fmt"

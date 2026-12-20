@@ -3,8 +3,8 @@ package scripts
 import (
 	"testing"
 
-	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 GenerateNxt 生成的值始终落在 [1.0, 0.0) 区间内
@@ -39,6 +39,6 @@ func TestRandomFloat64DeterministicWithSeed(t *testing.T) {
 	second := rng.NewRandomFloat64WithSeed(9)
 
 	for i := range 100 {
-		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
