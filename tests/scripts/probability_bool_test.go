@@ -1,9 +1,10 @@
-package test
+package scripts
 
 import (
 	"math"
 	"testing"
 
+	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
@@ -13,9 +14,7 @@ func TestProbabilityBoolDeterministicWithSeed(t *testing.T) {
 	second := rng.NewProbabilityBoolWithSeed(0.777, 9)
 
 	for i := range 100 {
-		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %t, want %t", i, got, want)
-		}
+		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 

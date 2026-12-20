@@ -1,8 +1,9 @@
-package test
+package scripts
 
 import (
 	"testing"
 
+	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
@@ -35,9 +36,7 @@ func TestRandomInt32DeterministicWithSeed(t *testing.T) {
 	second := rng.NewRandomInt32WithSeed(7)
 
 	for i := range 100 {
-		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
-		}
+		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 
@@ -53,8 +52,6 @@ func TestRandomInt32SetSeed(t *testing.T) {
 
 	first.SetSeed(2)
 	for i, expected := range want {
-		if got := first.GenerateNxt(); got != expected {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, expected)
-		}
+		morld_tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
 	}
 }

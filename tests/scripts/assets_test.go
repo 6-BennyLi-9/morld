@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"errors"
@@ -14,7 +14,7 @@ import (
 // 验证外部资源包可从 fs.FS 中独立读取
 func TestExternalAssets(t *testing.T) {
 	packPath := filepath.Join(t.TempDir(), assets.DefaultName)
-	if err := assets.Pack(filepath.Join("..", "assets"), packPath); err != nil {
+	if err := assets.Pack(filepath.Join("..", "..", "assets"), packPath); err != nil {
 		t.Fatalf("pack assets: %v", err)
 	}
 
@@ -43,7 +43,7 @@ func TestExternalAssets(t *testing.T) {
 // 验证目录遍历可用, 且源码与脚本不会进入资源包
 func TestArchiveEntries(t *testing.T) {
 	packPath := filepath.Join(t.TempDir(), assets.DefaultName)
-	if err := assets.Pack(filepath.Join("..", "assets"), packPath); err != nil {
+	if err := assets.Pack(filepath.Join("..", "..", "assets"), packPath); err != nil {
 		t.Fatalf("pack assets: %v", err)
 	}
 	archive, err := assets.Open(packPath)

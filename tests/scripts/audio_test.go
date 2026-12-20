@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"os"
@@ -12,7 +12,7 @@ import (
 // 返回项目自带的 ogg 音频磁盘路径
 func sampleAudioPath(t *testing.T) string {
 	t.Helper()
-	return filepath.Join("..", "assets", "audio", "ohno.ogg")
+	return filepath.Join("..", "..", "assets", "audio", "ohno.ogg")
 }
 
 // 验证从磁盘加载有效音频
@@ -28,7 +28,7 @@ func TestAudioLoadFromDisk(t *testing.T) {
 
 // 验证从文件系统加载有效音频
 func TestAudioLoadFS(t *testing.T) {
-	fsys := os.DirFS(filepath.Join("..", "assets"))
+	fsys := os.DirFS(filepath.Join("..", "..", "assets"))
 	sound, err := morldaudio.LoadFS(fsys, "audio/ohno.ogg")
 	if err != nil {
 		t.Fatalf("LoadFS() error = %v", err)
@@ -67,7 +67,7 @@ func TestSoundsLoad(t *testing.T) {
 		t.Error("Sounds.Load() did not register the sound")
 	}
 
-	fsys := os.DirFS(filepath.Join("..", "assets"))
+	fsys := os.DirFS(filepath.Join("..", "..", "assets"))
 	if err := sounds.LoadFS(fsys, "audio/ohno.ogg", "ohno_fs"); err != nil {
 		t.Fatalf("Sounds.LoadFS() error = %v", err)
 	}

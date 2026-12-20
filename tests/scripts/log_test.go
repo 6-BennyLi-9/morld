@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"bytes"
@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/utils"
 )
 
@@ -43,18 +44,15 @@ func TestLogLifecycle(t *testing.T) {
 	closeErr := l.Close()
 	secondCloseErr := l.Close()
 
-	if !strings.HasPrefix(filepath.Base(path), "morld-") || filepath.Ext(path) != ".log" {
+	if !strings.HasPrefix(filepath.Base(path), "morld-") {
 		t.Errorf("Path() = %q, want a morld-*.log file", path)
 	}
-	if filepath.Dir(path) != dir {
-		t.Errorf("log path dir = %q, want %q", filepath.Dir(path), dir)
-	}
+	morld_tests.AssertEq(t, filepath.Ext(path), ".log", "Path() extension")
+	morld_tests.AssertEq(t, filepath.Dir(path), dir, "log path dir")
 	if uncheckedErr != nil {
 		t.Errorf("InfoUnchecked() error = %v, want nil", uncheckedErr)
 	}
-	if parsed != 42 {
-		t.Errorf("Parse() = %d, want 42", parsed)
-	}
+	morld_tests.AssertEq(t, parsed, 42, "Parse()")
 	if closeErr != nil {
 		t.Errorf("Close() error = %v", closeErr)
 	}

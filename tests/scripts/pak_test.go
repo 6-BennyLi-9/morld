@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"bytes"
@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/6-BennyLi-9/morld/assets"
+	"github.com/6-BennyLi-9/morld/morld_tests"
 )
 
 // 构造测试用 pak 索引项, nameLen 为 nil 时使用 name 的长度
@@ -155,16 +156,14 @@ func TestPakEntryErrors(t *testing.T) {
 func openPackedAssets(t *testing.T) *assets.Archive {
 	t.Helper()
 	packPath := filepath.Join(t.TempDir(), assets.DefaultName)
-	if err := assets.Pack(filepath.Join("..", "assets"), packPath); err != nil {
+	if err := assets.Pack(filepath.Join("..", "..", "assets"), packPath); err != nil {
 		t.Fatalf("pack assets: %v", err)
 	}
 	archive, err := assets.Open(packPath)
 	if err != nil {
 		t.Fatalf("open archive: %v", err)
 	}
-	if got := archive.Path(); got != packPath {
-		t.Errorf("Path() = %q, want %q", got, packPath)
-	}
+	morld_tests.AssertEq(t, archive.Path(), packPath, "Archive.Path()")
 	return archive
 }
 
@@ -198,12 +197,14 @@ func TestArchiveFSOperations(t *testing.T) {
 	if err != nil {
 		t.Fatalf("file Stat() error = %v", err)
 	}
-	if finfo.IsDir() || finfo.Name() != "zh-CN.json" {
-		t.Errorf("file info = name %q isDir %t, want zh-CN.json non-dir", finfo.Name(), finfo.IsDir())
+	if finfo.IsDir() {
+		t.Errorf("file info IsDir() = true, want false")
 	}
-	if finfo.Size() <= 0 || finfo.Mode() != 0444 {
-		t.Errorf("file info = size %d mode %v, want positive size and 0444", finfo.Size(), finfo.Mode())
+	morld_tests.AssertEq(t, finfo.Name(), "zh-CN.json", "file info name")
+	if finfo.Size() <= 0 {
+		t.Errorf("file info size = %d, want positive", finfo.Size())
 	}
+	morld_tests.AssertEq(t, finfo.Mode(), fs.FileMode(0444), "file info mode")
 	if !finfo.ModTime().IsZero() || finfo.Sys() != nil {
 		t.Error("file info ModTime/Sys should be zero/nil")
 	}
@@ -279,9 +280,8 @@ func TestArchiveReadDir(t *testing.T) {
 	if err != nil {
 		t.Fatalf("entry Info() error = %v", err)
 	}
-	if first.Name() != rest[0].Name() || first.ModTime() != (time.Time{}) {
-		t.Errorf("entry info = name %q, want %q and zero time", first.Name(), rest[0].Name())
-	}
+	morld_tests.AssertEq(t, first.Name(), rest[0].Name(), "entry Info().Name()")
+	morld_tests.AssertEq(t, first.ModTime(), time.Time{}, "entry Info().ModTime()")
 }
 
 // 验证打包空目录时返回错误
@@ -296,7 +296,5 @@ func TestPackEmptyDirectory(t *testing.T) {
 func TestDefaultPathFromEnv(t *testing.T) {
 	custom := filepath.Join(t.TempDir(), "custom.pak")
 	t.Setenv(assets.EnvPath, custom)
-	if got := assets.DefaultPath(); got != custom {
-		t.Errorf("DefaultPath() = %q, want %q", got, custom)
-	}
+	morld_tests.AssertEq(t, assets.DefaultPath(), custom, "DefaultPath()")
 }

@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"encoding/json"
@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/contentutil/i18n"
 	"github.com/6-BennyLi-9/morld/src/morld"
 )
@@ -40,9 +41,7 @@ func TestRandTitleSingle(t *testing.T) {
 		if err != nil {
 			t.Fatalf("RandTitle() error = %v", err)
 		}
-		if got != "Only Title" {
-			t.Errorf("RandTitle() = %q, want %q", got, "Only Title")
-		}
+		morld_tests.AssertEq(t, got, "Only Title", "RandTitle()")
 	}
 }
 
@@ -67,9 +66,7 @@ func TestRandTitleCoverage(t *testing.T) {
 		}
 		seen[got] = true
 	}
-	if len(seen) != len(expected) {
-		t.Errorf("RandTitle() covered %d titles, want %d", len(seen), len(expected))
-	}
+	morld_tests.AssertEq(t, len(seen), len(expected), "RandTitle() title coverage")
 }
 
 // 验证标题数量非法时 RandTitle 返回错误占位符
@@ -79,7 +76,5 @@ func TestRandTitleInvalidCount(t *testing.T) {
 	if err == nil {
 		t.Error("RandTitle() with invalid count should return an error")
 	}
-	if got != "ERR" {
-		t.Errorf("RandTitle() = %q, want %q", got, "ERR")
-	}
+	morld_tests.AssertEq(t, got, "ERR", "RandTitle() with invalid count")
 }

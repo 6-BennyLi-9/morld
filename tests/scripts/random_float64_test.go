@@ -1,8 +1,9 @@
-package test
+package scripts
 
 import (
 	"testing"
 
+	"github.com/6-BennyLi-9/morld/morld_tests"
 	"github.com/6-BennyLi-9/morld/src/rng"
 )
 
@@ -38,8 +39,6 @@ func TestRandomFloat64DeterministicWithSeed(t *testing.T) {
 	second := rng.NewRandomFloat64WithSeed(9)
 
 	for i := range 100 {
-		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %f, want %f", i, got, want)
-		}
+		morld_tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
