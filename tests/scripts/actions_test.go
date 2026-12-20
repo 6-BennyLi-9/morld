@@ -1,10 +1,10 @@
-package test
+package scripts
 
 import (
-	"reflect"
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/actions"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 NewInstance 每次执行动作后返回关闭
@@ -12,15 +12,9 @@ func TestNewInstance(t *testing.T) {
 	called := 0
 	runner := actions.NewInstance(func() { called++ })
 
-	if got := runner(); got != actions.ResponseClose {
-		t.Errorf("first call = %v, want ResponseClose", got)
-	}
-	if got := runner(); got != actions.ResponseClose {
-		t.Errorf("second call = %v, want ResponseClose", got)
-	}
-	if called != 2 {
-		t.Errorf("action called %d times, want 2", called)
-	}
+	tests.AssertEq(t, runner(), actions.ResponseClose, "first call")
+	tests.AssertEq(t, runner(), actions.ResponseClose, "second call")
+	tests.AssertEq(t, called, 2, "action call count")
 }
 
 // 验证 NewEndless 每次激活都执行动作并保持打开
@@ -29,13 +23,9 @@ func TestNewEndless(t *testing.T) {
 	runner := actions.NewEndless(func() { called++ })
 
 	for i := range 3 {
-		if got := runner(); got != actions.ResponseOk {
-			t.Errorf("call #%d = %v, want ResponseOk", i, got)
-		}
+		tests.AssertEq(t, runner(), actions.ResponseOk, "call #%d", i)
 	}
-	if called != 3 {
-		t.Errorf("action called %d times, want 3", called)
-	}
+	tests.AssertEq(t, called, 3, "action call count")
 }
 
 // 验证 NewSequence 逐个推进一次性动作, 耗尽后关闭
@@ -45,18 +35,10 @@ func TestNewSequence(t *testing.T) {
 	second := actions.NewInstance(func() { order = append(order, 2) })
 	seq := actions.NewSequence(first, second)
 
-	if got := seq(); got != actions.ResponseOk {
-		t.Errorf("call #1 = %v, want ResponseOk", got)
-	}
-	if got := seq(); got != actions.ResponseOk {
-		t.Errorf("call #2 = %v, want ResponseOk", got)
-	}
-	if got := seq(); got != actions.ResponseClose {
-		t.Errorf("call #3 = %v, want ResponseClose", got)
-	}
-	if want := []int{1, 2}; !reflect.DeepEqual(order, want) {
-		t.Errorf("execution order = %v, want %v", order, want)
-	}
+	tests.AssertEq(t, seq(), actions.ResponseOk, "call #1")
+	tests.AssertEq(t, seq(), actions.ResponseOk, "call #2")
+	tests.AssertEq(t, seq(), actions.ResponseClose, "call #3")
+	tests.AssertDeepEq(t, order, []int{1, 2}, "execution order")
 }
 
 // 验证 NewSequence 遇到保持打开的动作时不会推进到后续动作
@@ -67,27 +49,18 @@ func TestNewSequenceStaysOnEndless(t *testing.T) {
 	seq := actions.NewSequence(endless, later)
 
 	for i := range 3 {
-		if got := seq(); got != actions.ResponseOk {
-			t.Fatalf("call #%d = %v, want ResponseOk", i, got)
-		}
+		tests.AssertEq(t, seq(), actions.ResponseOk, "call #%d", i)
 	}
-	if len(order) != 3 {
-		t.Fatalf("action called %d times, want 3", len(order))
-	}
-	for _, v := range order {
-		if v != 1 {
-			t.Errorf("later action executed, order = %v", order)
-			break
-		}
+	tests.AssertEq(t, len(order), 3, "action call count")
+	for i, v := range order {
+		tests.AssertEq(t, v, 1, "later action executed, order[%d]", i)
 	}
 }
 
 // 验证空序列直接返回关闭
 func TestNewSequenceEmpty(t *testing.T) {
 	seq := actions.NewSequence()
-	if got := seq(); got != actions.ResponseClose {
-		t.Errorf("empty sequence = %v, want ResponseClose", got)
-	}
+	tests.AssertEq(t, seq(), actions.ResponseClose, "empty sequence")
 }
 
 // 验证 NewConnected 仅在传感器触发时执行动作
@@ -99,20 +72,12 @@ func TestNewConnected(t *testing.T) {
 		actions.NewInstance(func() { called++ }),
 	)
 
-	if got := runner(); got != actions.ResponseClose {
-		t.Errorf("active sensor = %v, want ResponseClose from inner runner", got)
-	}
-	if called != 1 {
-		t.Errorf("action called %d times, want 1", called)
-	}
+	tests.AssertEq(t, runner(), actions.ResponseClose, "active sensor should use inner runner")
+	tests.AssertEq(t, called, 1, "action call count")
 
 	active = false
-	if got := runner(); got != actions.ResponseOk {
-		t.Errorf("inactive sensor = %v, want ResponseOk", got)
-	}
-	if called != 1 {
-		t.Errorf("inactive sensor executed action, called = %d", called)
-	}
+	tests.AssertEq(t, runner(), actions.ResponseOk, "inactive sensor")
+	tests.AssertEq(t, called, 1, "inactive sensor should not execute action")
 }
 
 // 验证传感器的或与非组合
@@ -133,9 +98,7 @@ func TestSensorLogic(t *testing.T) {
 		{"yes and yes", yes.And(yes)(), true},
 	}
 	for _, c := range cases {
-		if c.got != c.want {
-			t.Errorf("%s = %t, want %t", c.name, c.got, c.want)
-		}
+		tests.AssertEq(t, c.got, c.want, "%s", c.name)
 	}
 }
 
@@ -148,15 +111,11 @@ func TestHubActivate(t *testing.T) {
 	hub.Load(actions.NewEndless(func() { order = append(order, 3) }))
 
 	hub.Activate()
-	if want := []int{1, 2, 3}; !reflect.DeepEqual(order, want) {
-		t.Fatalf("first activation order = %v, want %v", order, want)
-	}
+	tests.AssertDeepEq(t, order, []int{1, 2, 3}, "first activation order")
 
 	order = nil
 	hub.Activate()
-	if want := []int{3}; !reflect.DeepEqual(order, want) {
-		t.Fatalf("second activation order = %v, want %v", order, want)
-	}
+	tests.AssertDeepEq(t, order, []int{3}, "second activation order")
 }
 
 // 验证空 Hub 可安全激活
@@ -203,8 +162,6 @@ func TestSensorLogicDerived(t *testing.T) {
 		{"chain nand or", yes.Nand(no.Or(no))(), true},
 	}
 	for _, c := range cases {
-		if c.got != c.want {
-			t.Errorf("%s = %t, want %t", c.name, c.got, c.want)
-		}
+		tests.AssertEq(t, c.got, c.want, "%s", c.name)
 	}
 }

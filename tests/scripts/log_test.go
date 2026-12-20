@@ -1,15 +1,15 @@
-package test
+package scripts
 
 import (
 	"bytes"
 	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
 	"github.com/6-BennyLi-9/morld/src/utils"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证日志创建, 分级写入, 断言辅助, 输出重定向与重复关闭
@@ -43,41 +43,24 @@ func TestLogLifecycle(t *testing.T) {
 	closeErr := l.Close()
 	secondCloseErr := l.Close()
 
-	if !strings.HasPrefix(filepath.Base(path), "morld-") || filepath.Ext(path) != ".log" {
-		t.Errorf("Path() = %q, want a morld-*.log file", path)
-	}
-	if filepath.Dir(path) != dir {
-		t.Errorf("log path dir = %q, want %q", filepath.Dir(path), dir)
-	}
-	if uncheckedErr != nil {
-		t.Errorf("InfoUnchecked() error = %v, want nil", uncheckedErr)
-	}
-	if parsed != 42 {
-		t.Errorf("Parse() = %d, want 42", parsed)
-	}
-	if closeErr != nil {
-		t.Errorf("Close() error = %v", closeErr)
-	}
-	if secondCloseErr != nil {
-		t.Errorf("second Close() error = %v, want nil", secondCloseErr)
-	}
-	if !strings.Contains(buf.String(), "to buffer") {
-		t.Errorf("SetOutput buffer = %q, want logged message", buf.String())
-	}
+	tests.AssertHasPrefix(t, filepath.Base(path), "morld-", "Path()")
+	tests.AssertEq(t, filepath.Ext(path), ".log", "Path() extension")
+	tests.AssertEq(t, filepath.Dir(path), dir, "log path dir")
+	tests.AssertNoErr(t, uncheckedErr, "InfoUnchecked()")
+	tests.AssertEq(t, parsed, 42, "Parse()")
+	tests.AssertNoErr(t, closeErr, "Close()")
+	tests.AssertNoErr(t, secondCloseErr, "second Close()")
+	tests.AssertContains(t, buf.String(), "to buffer", "SetOutput buffer")
 
 	data, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read log file: %v", err)
-	}
+	tests.AssertNoErr(t, err, "read log file")
 	text := string(data)
 	for _, want := range []string{
 		"info 1", "warn 2", "err 3", "dbg 4",
 		"unchecked ok", "unchecked warn", "unchecked err", "unchecked dbg",
 		"assertion failed", "error info: boom", "unexpected statement", "to buffer",
 	} {
-		if !strings.Contains(text, want) {
-			t.Errorf("log file missing %q", want)
-		}
+		tests.AssertContains(t, text, want, "log file")
 	}
 }
 

@@ -1,4 +1,4 @@
-package test
+package scripts
 
 import (
 	"strings"
@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/6-BennyLi-9/morld/src/utils"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证日志格式函数带有正确的级别标记
@@ -21,9 +22,7 @@ func TestLogFormatMarkers(t *testing.T) {
 		{"DbgF", utils.DbgF("hello %d", 4), "[D] "},
 	}
 	for _, c := range cases {
-		if !strings.Contains(string(c.msg), c.mark) {
-			t.Errorf("%s() = %q, want marker %q", c.name, c.msg, c.mark)
-		}
+		tests.AssertContains(t, string(c.msg), c.mark, "%s()", c.name)
 	}
 }
 
@@ -40,13 +39,8 @@ func TestLogFmtStamp(t *testing.T) {
 		{"Stamp", stamp, " [D] "},
 	}
 	for _, c := range cases {
-		if strings.Contains(c.value, "UTC") {
-			t.Errorf("%s() = %q, should not contain UTC", c.name, c.value)
-		}
-		if !strings.HasSuffix(c.value, c.suffix) {
-			t.Errorf("%s() = %q, want suffix %q", c.name, c.value, c.suffix)
-			continue
-		}
+		tests.AssertFalse(t, strings.Contains(c.value, "UTC"), "%s() should not contain UTC", c.name)
+		tests.AssertHasSuffix(t, c.value, c.suffix, "%s() suffix", c.name)
 		stampText := strings.TrimSuffix(c.value, c.suffix)
 		got, err := time.ParseInLocation("2006-01-02 15:04:05.00", stampText, time.Local)
 		if err != nil {

@@ -1,9 +1,10 @@
-package test
+package scripts
 
 import (
 	"testing"
 
 	"github.com/6-BennyLi-9/morld/src/rng"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 验证 GenerateNxt 的采样能覆盖正负两侧及完整 int32 的高低位, 不受区间参数限制
@@ -24,9 +25,7 @@ func TestRandomInt32CoversFullRange(t *testing.T) {
 		}
 	}
 
-	if !hasNegative || !hasPositive || !hasHighBit {
-		t.Fatalf("GenerateNxt() samples did not cover the full int32 range: negative=%t positive=%t highBit=%t", hasNegative, hasPositive, hasHighBit)
-	}
+	tests.AssertTrue(t, hasNegative && hasPositive && hasHighBit, "GenerateNxt() samples did not cover the full int32 range: negative=%t positive=%t highBit=%t", hasNegative, hasPositive, hasHighBit)
 }
 
 // 验证相同种子会产生相同的随机序列
@@ -35,9 +34,7 @@ func TestRandomInt32DeterministicWithSeed(t *testing.T) {
 	second := rng.NewRandomInt32WithSeed(7)
 
 	for i := range 100 {
-		if got, want := first.GenerateNxt(), second.GenerateNxt(); got != want {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, want)
-		}
+		tests.AssertEq(t, first.GenerateNxt(), second.GenerateNxt(), "GenerateNxt() #%d", i)
 	}
 }
 
@@ -53,8 +50,6 @@ func TestRandomInt32SetSeed(t *testing.T) {
 
 	first.SetSeed(2)
 	for i, expected := range want {
-		if got := first.GenerateNxt(); got != expected {
-			t.Fatalf("GenerateNxt() #%d = %d, want %d", i, got, expected)
-		}
+		tests.AssertEq(t, first.GenerateNxt(), expected, "GenerateNxt() #%d", i)
 	}
 }

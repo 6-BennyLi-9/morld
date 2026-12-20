@@ -1,9 +1,8 @@
-package test
+package scripts
 
 import (
 	"bytes"
 	"encoding/binary"
-	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -12,6 +11,7 @@ import (
 	"time"
 
 	"github.com/6-BennyLi-9/morld/assets"
+	"github.com/6-BennyLi-9/morld/tests"
 )
 
 // 构造测试用 pak 索引项, nameLen 为 nil 时使用 name 的长度
@@ -45,9 +45,7 @@ func makePak(t *testing.T, magic string, version uint32, count *uint32, entries 
 	}
 	buf.Write(payload)
 	p := filepath.Join(t.TempDir(), "test.pak")
-	if err := os.WriteFile(p, buf.Bytes(), 0644); err != nil {
-		t.Fatalf("write test pak: %v", err)
-	}
+	tests.AssertNoErr(t, os.WriteFile(p, buf.Bytes(), 0644), "write test pak")
 	return p
 }
 
@@ -55,13 +53,9 @@ func makePak(t *testing.T, magic string, version uint32, count *uint32, entries 
 func TestPakHeaderErrors(t *testing.T) {
 	dir := t.TempDir()
 	empty := filepath.Join(dir, "empty.pak")
-	if err := os.WriteFile(empty, nil, 0644); err != nil {
-		t.Fatalf("write empty pak: %v", err)
-	}
+	tests.AssertNoErr(t, os.WriteFile(empty, nil, 0644), "write empty pak")
 	short := filepath.Join(dir, "short.pak")
-	if err := os.WriteFile(short, []byte("MOR"), 0644); err != nil {
-		t.Fatalf("write short pak: %v", err)
-	}
+	tests.AssertNoErr(t, os.WriteFile(short, []byte("MOR"), 0644), "write short pak")
 
 	cases := []struct {
 		name string
@@ -74,15 +68,13 @@ func TestPakHeaderErrors(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if _, err := assets.Open(c.path); err == nil {
-				t.Error("Open() should return an error for invalid header")
-			}
+			_, err := assets.Open(c.path)
+			tests.AssertErr(t, err, "Open() of invalid header should fail")
 		})
 	}
 
-	if _, err := assets.Open(filepath.Join(dir, "missing.pak")); err == nil {
-		t.Error("Open() of missing file should return an error")
-	}
+	_, err := assets.Open(filepath.Join(dir, "missing.pak"))
+	tests.AssertErr(t, err, "Open() of missing file should fail")
 }
 
 // 验证索引项非法时打开失败
@@ -93,44 +85,38 @@ func TestPakEntryErrors(t *testing.T) {
 
 	t.Run("zero name length", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "a", nameLen: &zeroNameLen, offset: 16, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject zero name length")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject zero name length")
 	})
 
 	t.Run("too long name length", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "a", nameLen: &tooLongNameLen, offset: 16, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject oversized name length")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject oversized name length")
 	})
 
 	t.Run("invalid path", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "../bad", offset: 16, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject invalid entry path")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject invalid entry path")
 	})
 
 	t.Run("offset before header", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "a.txt", offset: 15, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject offset before data area")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject offset before data area")
 	})
 
 	t.Run("offset beyond file", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "a.txt", offset: 1000, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject offset beyond file size")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject offset beyond file size")
 	})
 
 	t.Run("size beyond file", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, nil, []pakEntrySpec{{name: "a.txt", offset: 16, size: 1000}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject size beyond file size")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject size beyond file size")
 	})
 
 	t.Run("duplicate entry", func(t *testing.T) {
@@ -138,16 +124,14 @@ func TestPakEntryErrors(t *testing.T) {
 			{name: "a.txt", offset: 16, size: 0},
 			{name: "a.txt", offset: 16, size: 0},
 		}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject duplicate entry")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject duplicate entry")
 	})
 
 	t.Run("truncated index", func(t *testing.T) {
 		p := makePak(t, "MORLDRES", 1, &two, []pakEntrySpec{{name: "a.txt", offset: 16, size: 0}}, nil)
-		if _, err := assets.Open(p); err == nil {
-			t.Error("Open() should reject truncated index")
-		}
+		_, err := assets.Open(p)
+		tests.AssertErr(t, err, "Open() should reject truncated index")
 	})
 }
 
@@ -155,16 +139,10 @@ func TestPakEntryErrors(t *testing.T) {
 func openPackedAssets(t *testing.T) *assets.Archive {
 	t.Helper()
 	packPath := filepath.Join(t.TempDir(), assets.DefaultName)
-	if err := assets.Pack(filepath.Join("..", "assets"), packPath); err != nil {
-		t.Fatalf("pack assets: %v", err)
-	}
+	tests.AssertNoErr(t, assets.Pack(filepath.Join("..", "..", "assets"), packPath), "pack assets")
 	archive, err := assets.Open(packPath)
-	if err != nil {
-		t.Fatalf("open archive: %v", err)
-	}
-	if got := archive.Path(); got != packPath {
-		t.Errorf("Path() = %q, want %q", got, packPath)
-	}
+	tests.AssertNoErr(t, err, "open archive")
+	tests.AssertEq(t, archive.Path(), packPath, "Archive.Path()")
 	return archive
 }
 
@@ -174,55 +152,34 @@ func TestArchiveFSOperations(t *testing.T) {
 	defer archive.Close()
 
 	root, err := archive.Open(".")
-	if err != nil {
-		t.Fatalf("Open(.) error = %v", err)
-	}
+	tests.AssertNoErr(t, err, "Open(.)")
 	defer root.Close()
 	info, err := root.Stat()
-	if err != nil {
-		t.Fatalf("root Stat() error = %v", err)
-	}
-	if !info.IsDir() {
-		t.Error("root Stat().IsDir() = false, want true")
-	}
-	if _, err := root.Read(make([]byte, 1)); !errors.Is(err, fs.ErrInvalid) {
-		t.Errorf("root Read() error = %v, want fs.ErrInvalid", err)
-	}
+	tests.AssertNoErr(t, err, "root Stat()")
+	tests.AssertTrue(t, info.IsDir(), "root Stat().IsDir()")
+	_, err = root.Read(make([]byte, 1))
+	tests.AssertErrorIs(t, err, fs.ErrInvalid, "root Read()")
 
 	file, err := archive.Open("locale/zh-CN.json")
-	if err != nil {
-		t.Fatalf("Open(locale/zh-CN.json) error = %v", err)
-	}
+	tests.AssertNoErr(t, err, "Open(locale/zh-CN.json)")
 	defer file.Close()
 	finfo, err := file.Stat()
-	if err != nil {
-		t.Fatalf("file Stat() error = %v", err)
-	}
-	if finfo.IsDir() || finfo.Name() != "zh-CN.json" {
-		t.Errorf("file info = name %q isDir %t, want zh-CN.json non-dir", finfo.Name(), finfo.IsDir())
-	}
-	if finfo.Size() <= 0 || finfo.Mode() != 0444 {
-		t.Errorf("file info = size %d mode %v, want positive size and 0444", finfo.Size(), finfo.Mode())
-	}
-	if !finfo.ModTime().IsZero() || finfo.Sys() != nil {
-		t.Error("file info ModTime/Sys should be zero/nil")
-	}
+	tests.AssertNoErr(t, err, "file Stat()")
+	tests.AssertFalse(t, finfo.IsDir(), "file info IsDir()")
+	tests.AssertEq(t, finfo.Name(), "zh-CN.json", "file info name")
+	tests.AssertTrue(t, finfo.Size() > 0, "file info size = %d, want positive", finfo.Size())
+	tests.AssertEq(t, finfo.Mode(), fs.FileMode(0444), "file info mode")
+	tests.AssertTrue(t, finfo.ModTime().IsZero() && finfo.Sys() == nil, "file info ModTime/Sys should be zero/nil")
 	data, err := io.ReadAll(file)
-	if err != nil {
-		t.Fatalf("read packed file: %v", err)
-	}
-	if len(data) == 0 {
-		t.Error("packed file is empty")
-	}
+	tests.AssertNoErr(t, err, "read packed file")
+	tests.AssertFalse(t, len(data) == 0, "packed file is empty")
 
 	for _, bad := range []string{"../bad", "", "/abs", "a//b"} {
-		if _, err := archive.Open(bad); !errors.Is(err, fs.ErrInvalid) {
-			t.Errorf("Open(%q) error = %v, want fs.ErrInvalid", bad, err)
-		}
+		_, err := archive.Open(bad)
+		tests.AssertErrorIs(t, err, fs.ErrInvalid, "Open(%q)", bad)
 	}
-	if _, err := archive.Open("nonexistent"); !errors.Is(err, fs.ErrNotExist) {
-		t.Errorf("Open(nonexistent) error = %v, want fs.ErrNotExist", err)
-	}
+	_, err = archive.Open("nonexistent")
+	tests.AssertErrorIs(t, err, fs.ErrNotExist, "Open(nonexistent)")
 }
 
 // 验证 pakDir.ReadDir 支持分批读取, 耗尽后返回 io.EOF
@@ -231,9 +188,7 @@ func TestArchiveReadDir(t *testing.T) {
 	defer archive.Close()
 
 	root, err := archive.Open(".")
-	if err != nil {
-		t.Fatalf("Open(.) error = %v", err)
-	}
+	tests.AssertNoErr(t, err, "Open(.)")
 	defer root.Close()
 	rdf, ok := root.(fs.ReadDirFile)
 	if !ok {
@@ -246,57 +201,39 @@ func TestArchiveReadDir(t *testing.T) {
 		if err == io.EOF {
 			break
 		}
-		if err != nil {
-			t.Fatalf("ReadDir(1) error = %v", err)
-		}
+		tests.AssertNoErr(t, err, "ReadDir(1)")
 		all = append(all, batch...)
 	}
-	if len(all) < 2 {
-		t.Fatalf("root entry count = %d, want >= 2", len(all))
-	}
+	tests.AssertTrue(t, len(all) >= 2, "root entry count = %d, want >= 2", len(all))
 
 	dir, err := archive.Open("locale")
-	if err != nil {
-		t.Fatalf("Open(locale) error = %v", err)
-	}
+	tests.AssertNoErr(t, err, "Open(locale)")
 	defer dir.Close()
 	localeDir := dir.(fs.ReadDirFile)
 	rest, err := localeDir.ReadDir(-1)
-	if err != nil {
-		t.Fatalf("ReadDir(-1) error = %v", err)
-	}
-	if len(rest) == 0 {
-		t.Fatal("locale directory has no entries")
-	}
-	if _, err := localeDir.ReadDir(1); !errors.Is(err, io.EOF) {
-		t.Errorf("ReadDir(1) after exhaustion error = %v, want io.EOF", err)
-	}
-	if batch, err := localeDir.ReadDir(0); err != nil || batch != nil {
-		t.Errorf("ReadDir(0) after exhaustion = %v, %v, want nil, nil", batch, err)
-	}
+	tests.AssertNoErr(t, err, "ReadDir(-1)")
+	tests.AssertFalse(t, len(rest) == 0, "locale directory has no entries")
+	_, err = localeDir.ReadDir(1)
+	tests.AssertErrorIs(t, err, io.EOF, "ReadDir(1) after exhaustion")
+	batch, err := localeDir.ReadDir(0)
+	tests.AssertNoErr(t, err, "ReadDir(0) after exhaustion")
+	tests.AssertNil(t, batch, "ReadDir(0) after exhaustion")
 
 	first, err := rest[0].Info()
-	if err != nil {
-		t.Fatalf("entry Info() error = %v", err)
-	}
-	if first.Name() != rest[0].Name() || first.ModTime() != (time.Time{}) {
-		t.Errorf("entry info = name %q, want %q and zero time", first.Name(), rest[0].Name())
-	}
+	tests.AssertNoErr(t, err, "entry Info()")
+	tests.AssertEq(t, first.Name(), rest[0].Name(), "entry Info().Name()")
+	tests.AssertEq(t, first.ModTime(), time.Time{}, "entry Info().ModTime()")
 }
 
 // 验证打包空目录时返回错误
 func TestPackEmptyDirectory(t *testing.T) {
 	dst := filepath.Join(t.TempDir(), "empty.pak")
-	if err := assets.Pack(t.TempDir(), dst); err == nil {
-		t.Error("Pack() of empty directory should return an error")
-	}
+	tests.AssertErr(t, assets.Pack(t.TempDir(), dst), "Pack() of empty directory should fail")
 }
 
 // 验证环境变量可覆盖资源包默认路径
 func TestDefaultPathFromEnv(t *testing.T) {
 	custom := filepath.Join(t.TempDir(), "custom.pak")
 	t.Setenv(assets.EnvPath, custom)
-	if got := assets.DefaultPath(); got != custom {
-		t.Errorf("DefaultPath() = %q, want %q", got, custom)
-	}
+	tests.AssertEq(t, assets.DefaultPath(), custom, "DefaultPath()")
 }
