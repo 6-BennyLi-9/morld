@@ -7,12 +7,21 @@ import (
 )
 
 type ContentDef struct {
-	Name, Desc i18n.BundleKey
+	key i18n.BundleKey
 }
 
 func FromGroup(group, content string) ContentDef {
 	return ContentDef{
-		Name: i18n.BundleKey(fmt.Sprintf("%s.%s.name", group, content)),
-		Desc: i18n.BundleKey(fmt.Sprintf("%s.%s.desc", group, content)),
+		key: i18n.BundleKey(fmt.Sprintf("%s.%s", group, content)),
 	}
+}
+
+func FromKey(key string) ContentDef {
+	return ContentDef{
+		key: i18n.BundleKey(fmt.Sprintf("%s", key)),
+	}
+}
+
+func (def ContentDef) Content(content string) i18n.BundleKey {
+	return i18n.BundleKey(string(def.key) + "." + content)
 }
