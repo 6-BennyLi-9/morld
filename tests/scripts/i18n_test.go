@@ -60,3 +60,10 @@ func TestProjectLocaleFiles(t *testing.T) {
 		tests.AssertFalse(t, bundle.T(key) == key, "default language should translate %q", key)
 	}
 }
+
+// 验证 FromGroup 按分组和名称生成国际化键
+func TestFromGroup(t *testing.T) {
+	def := i18n.FromGroup("screen", "title")
+	tests.AssertEq(t, string(def.Content("name")), "screen.title.name", "Name")
+	tests.AssertEq(t, string(def.Content("desc")), "screen.title.desc", "Desc")
+}
